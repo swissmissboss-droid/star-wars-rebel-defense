@@ -2798,6 +2798,12 @@
         leftPanel.classList.remove('drawer-open');
         if (backdrop) backdrop.classList.add('hidden');
       }
+
+      // Re-measure the battlefield after the grid changes width. Without this,
+      // the canvas keeps its previous dimensions and can look tiny or clipped.
+      requestAnimationFrame(() => {
+        if (state.screen === 'playing') resizeCanvas();
+      });
     }
 
     function updateSaveMenuControls() {
@@ -2973,6 +2979,11 @@
       state.decals = [];
       state.floatingTexts = [];
       state.shakeTimer = 0;
+
+      // Every sector starts with the armory drawer closed and the inspector hidden.
+      const rightArmory = document.getElementById('rightArmoryColumn');
+      if (rightArmory) rightArmory.classList.remove('drawer-open');
+      closeMobileDrawers();
 
       // Reset HUD cache
       for (const k of Object.keys(hudCache)) hudCache[k] = null;
