@@ -3688,7 +3688,8 @@
     // =========================================================================
     function update(dt) {
       if (state.screen !== 'playing' || state.paused) return;
-      const scaledDt = dt * state.speedMult;
+      // dt is already a fixed simulation step; game speed is handled by the accumulator.
+      const scaledDt = dt;
       state.animTime += scaledDt;
       state.survivalTime += scaledDt;
 
@@ -5636,13 +5637,36 @@
     // =========================================================================
     // 11. MAIN ANIMATION LOOP & BOOTSTRAP
     // =========================================================================
+    const FIXED_SIMULATION_STEP = 1 / 60;
+    const MAX_SIMULATION_STEPS_PER_FRAME = 8;
+    let simulationAccumulator = 0;
     let lastTimestamp = 0;
     function gameLoop(timestamp) {
       if (!lastTimestamp) lastTimestamp = timestamp;
-      const dt = Math.min(0.05, Math.max(0, (timestamp - lastTimestamp) / 1000));
+      const realDt = Math.min(0.05, Math.max(0, (timestamp - lastTimestamp) / 1000));
       lastTimestamp = timestamp;
 
-      update(dt);
+      if (state.screen === 'playing' && !state.paused) {
+        // 2x runs twice as many normal-sized simulation steps, not larger physics jumps.
+        simulationAccumulator += realDt * state.speedMult;
+        let steps = 0;
+        while (
+          simulationAccumulator + 1e-9 >= FIXED_SIMULATION_STEP &&
+          steps < MAX_SIMULATION_STEPS_PER_FRAME
+        ) {
+          update(FIXED_SIMULATION_STEP);
+          simulationAccumulator = Math.max(0, simulationAccumulator - FIXED_SIMULATION_STEP);
+          steps += 1;
+
+          if (state.screen !== 'playing' || state.paused) {
+            simulationAccumulator = 0;
+            break;
+          }
+        }
+      } else {
+        simulationAccumulator = 0;
+      }
+
       if (state.screen === 'playing' && timestamp - lastAutosaveAt >= 3000) {
         saveGameProgress();
         lastAutosaveAt = timestamp;
