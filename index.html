@@ -798,6 +798,13 @@
       user-select: none;
       -webkit-user-drag: none;
     }
+    .tower-sprite-node.is-firing .tower-sprite-art {
+      animation: towerShotFlash 0.17s ease-out;
+    }
+    @keyframes towerShotFlash {
+      0%, 100% { filter: drop-shadow(0 10px 16px rgba(0,0,0,.42)) brightness(1); }
+      32% { filter: drop-shadow(0 0 15px rgba(226,232,240,.95)) brightness(1.8); }
+    }
     .enemy-sprite-node {
       position: absolute;
       pointer-events: none;
@@ -2620,21 +2627,28 @@
         const node = document.createElement('div');
         node.className = 'tower-sprite-node';
 
-        const art = document.createElement('img');
+        const art = document.createElement('object');
         art.className = 'tower-sprite-art';
-        art.alt = '';
-        art.draggable = false;
-        art.decoding = 'async';
+        art.type = 'image/svg+xml';
+        art.setAttribute('aria-label', tower.type + ' tower');
+        entry = { node, art, type: tower.type, loaded: false, pendingAttack: false, fallbackTimer: null };
+        art.addEventListener('load', () => {
+          entry.loaded = true;
+          if (entry.pendingAttack) {
+            entry.pendingAttack = false;
+            playTowerSpriteAttack(entry);
+          }
+        });
         const filename = TOWER_SPRITE_FILES[tower.type];
-        if (filename) art.src = 'assets/towers/' + filename + '?v=4';
+        if (filename) art.data = 'assets/towers/' + filename + '?v=5';
         node.appendChild(art);
 
         towerSpriteLayer.appendChild(node);
-        entry = { node, art, type: tower.type };
         towerSpriteNodes.set(id, entry);
       } else if (entry.type !== tower.type) {
         const filename = TOWER_SPRITE_FILES[tower.type];
-        if (filename) entry.art.src = 'assets/towers/' + filename + '?v=4';
+        entry.loaded = false;
+        if (filename) entry.art.data = 'assets/towers/' + filename + '?v=5';
         entry.type = tower.type;
       }
 
@@ -2653,6 +2667,39 @@
         : tower.type === 'jedi' ? angle
         : angle + Math.PI / 2;
       entry.art.style.transform = `rotate(${spriteAngle}rad)`;
+    }
+
+    function playTowerSpriteAttack(entry) {
+      const svgDoc = entry.art.contentDocument;
+      const attackTrigger = svgDoc && svgDoc.getElementById('attackTrigger');
+      if (attackTrigger && typeof attackTrigger.beginElement === 'function') {
+        try {
+          attackTrigger.beginElement();
+          return;
+        } catch (e) {
+          // Fall back to a brief sprite flash if the SVG animation API is unavailable.
+        }
+      }
+
+      entry.node.classList.remove('is-firing');
+      void entry.node.offsetWidth;
+      entry.node.classList.add('is-firing');
+      if (entry.fallbackTimer) clearTimeout(entry.fallbackTimer);
+      entry.fallbackTimer = setTimeout(() => {
+        entry.node.classList.remove('is-firing');
+        entry.fallbackTimer = null;
+      }, 170);
+    }
+
+    function triggerTowerSpriteAttack(tower) {
+      if (!tower) return;
+      const entry = towerSpriteNodes.get(`${tower.c}:${tower.r}`);
+      if (!entry) return;
+      if (!entry.loaded || !entry.art.contentDocument) {
+        entry.pendingAttack = true;
+        return;
+      }
+      playTowerSpriteAttack(entry);
     }
 
     function finishTowerSpriteFrame() {
@@ -3557,6 +3604,7 @@
       const muzzleX = tower.x + Math.cos(a) * 24;
       const muzzleY = tower.y + Math.sin(a) * 24;
       if (isFirstShot) {
+        triggerTowerSpriteAttack(tower);
         sound.playBlaster();
         spawnMuzzleFlash(muzzleX, muzzleY, '#f472b6', 14);
       }
@@ -3581,6 +3629,7 @@
       const rateMult = 1 + (tower.activeFireRateBonus || 0);
       tower.cooldownTimer = stats.cooldown / rateMult;
       tower.recoil = 1;
+      if (tower.type !== 'rotary') triggerTowerSpriteAttack(tower);
 
       if (tower.type === 'blaster') {
         sound.playBlaster();

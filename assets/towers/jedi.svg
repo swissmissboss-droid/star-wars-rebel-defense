@@ -27,9 +27,9 @@
 </g>
 <!-- The saber and hilt rotate together around the guardian's hand. -->
 <g>
-  <animateTransform attributeName="transform" type="rotate"
-    values="0 95 94;0 95 94;-55 95 94;38 95 94;0 95 94;0 95 94"
-    keyTimes="0;.16;.39;.61;.82;1" dur="1.28s" repeatCount="indefinite"/>
+  <animateTransform id="attackTrigger" attributeName="transform" type="rotate"
+    values="0 95 94;-72 95 94;48 95 94;0 95 94"
+    keyTimes="0;.42;.76;1" dur=".24s" begin="indefinite" fill="remove"/>
   <g transform="rotate(34 105 79)">
     <rect x="101" y="25" width="8" height="73" rx="4" fill="#22c55e" opacity=".32" filter="url(#glow)"/>
     <rect x="103" y="27" width="4" height="70" rx="2" fill="#86efac" filter="url(#glow)"/>
@@ -41,5 +41,5 @@
 <circle cx="80" cy="52" r="16" fill="none" stroke="#86efac" stroke-width="2" opacity=".22"><animate attributeName="r" values="14;18;14" dur="2.4s" repeatCount="indefinite"/></circle>
 
 <g fill="#86efac" opacity=".9"><circle cx="48" cy="111" r="2"/><circle cx="112" cy="111" r="2"/></g>
-<!-- No separate swing arc: the actual saber in the guardian's hand performs the swing. -->
+
 </svg>

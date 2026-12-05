@@ -34,20 +34,10 @@
 <g fill="#84cc16" opacity=".9"><ellipse cx="44" cy="70" rx="7" ry="3" transform="rotate(-30 44 70)"/><ellipse cx="115" cy="65" rx="8" ry="3" transform="rotate(35 115 65)"/><ellipse cx="54" cy="113" rx="7" ry="3" transform="rotate(25 54 113)"/></g>
 
 <g fill="#e9d5ff" opacity=".9"><circle cx="48" cy="111" r="2"/><circle cx="112" cy="111" r="2"/></g>
-<!-- Single precision shot: bright muzzle flash and a fast violet tracer. -->
-<g filter="url(#glow)">
-  <path d="M83 25V3" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
-  <path d="M83 25V4" stroke="#c084fc" stroke-width="7" stroke-linecap="round" opacity=".8"/>
-  <animateTransform attributeName="transform" type="translate" values="0 0;0 -14;0 -29" keyTimes="0;.35;1" dur="1.92s" repeatCount="indefinite"/>
-  <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.035;.17;.3" dur="1.92s" repeatCount="indefinite"/>
+<g id="attackFx" opacity="0" filter="url(#glow)">
+  <path d="M83 22v-18" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+  <path d="M83 23v-19" stroke="#c084fc" stroke-width="10" stroke-linecap="round" opacity=".85"/>
+  <path d="M83 3 77 12h12Z" fill="#f5d0fe"/>
+  <animate id="attackTrigger" attributeName="opacity" values="0;1;0" keyTimes="0;.12;1" dur=".14s" begin="indefinite" fill="remove"/>
 </g>
-<g fill="#f5d0fe" filter="url(#glow)">
-  <path d="M83 12l-4-9 4-3 4 3Z">
-    <animate attributeName="opacity" values="0;1;0;0" keyTimes="0;.04;.18;1" dur="1.92s" repeatCount="indefinite"/>
-  </path>
-</g>
-<circle cx="83" cy="25" r="10" fill="none" stroke="#e9d5ff" stroke-width="2">
-  <animate attributeName="r" values="5;16;19" keyTimes="0;.24;1" dur="1.92s" repeatCount="indefinite"/>
-  <animate attributeName="opacity" values=".9;.25;0" dur="1.92s" repeatCount="indefinite"/>
-</circle>
 </svg>
