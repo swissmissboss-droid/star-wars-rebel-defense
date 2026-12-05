@@ -35,4 +35,18 @@
 <circle cx="80" cy="52" r="16" fill="none" stroke="#86efac" stroke-width="2" opacity=".22"><animate attributeName="r" values="14;18;14" dur="2.4s" repeatCount="indefinite"/></circle>
 
 <g fill="#86efac" opacity=".9"><circle cx="48" cy="111" r="2"/><circle cx="112" cy="111" r="2"/></g>
+<!-- The guardian performs a sweeping lightsaber attack. -->
+<g fill="none" stroke-linecap="round" filter="url(#glow)">
+  <path d="M111 37 Q148 78 111 121" stroke="#22c55e" stroke-width="15" opacity=".3">
+    <animateTransform attributeName="transform" type="rotate" values="-65 80 80;50 80 80;185 80 80" dur="1.28s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;.65;0;0" keyTimes="0;.18;.5;1" dur="1.28s" repeatCount="indefinite"/>
+  </path>
+  <path d="M111 37 Q148 78 111 121" stroke="#bbf7d0" stroke-width="5">
+    <animateTransform attributeName="transform" type="rotate" values="-65 80 80;50 80 80;185 80 80" dur="1.28s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;1;0;0" keyTimes="0;.18;.5;1" dur="1.28s" repeatCount="indefinite"/>
+  </path>
+</g>
+<path d="M80 32l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z" fill="#dcfce7" filter="url(#glow)">
+  <animate attributeName="opacity" values="0;1;0;0" keyTimes="0;.18;.35;1" dur="1.28s" repeatCount="indefinite"/>
+</path>
 </svg>

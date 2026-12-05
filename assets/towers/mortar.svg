@@ -30,4 +30,20 @@
 <circle cx="80" cy="75" r="31" fill="none" stroke="#fb923c" stroke-width="1.6" opacity=".55"><animate attributeName="opacity" values=".25;.75;.25" dur="2.2s" repeatCount="indefinite"/></circle>
 
 <g fill="#fed7aa" opacity=".9"><circle cx="48" cy="111" r="2"/><circle cx="112" cy="111" r="2"/></g>
+<!-- A concussion shell rises from the mortar tube before leaving the frame. -->
+<g filter="url(#glow)">
+  <g>
+    <ellipse cx="0" cy="0" rx="6.5" ry="9" fill="#fed7aa" stroke="#f97316" stroke-width="2"/>
+    <path d="M-4 -2h8M-3 3h6" stroke="#7c2d12" stroke-width="1.6"/>
+    <animateMotion path="M80 72 Q60 43 80 17" dur="1.7s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.06;.78;1" dur="1.7s" repeatCount="indefinite"/>
+  </g>
+  <path d="M80 55l-8 14h16Z" fill="#fb923c" opacity=".8">
+    <animate attributeName="opacity" values="0;.9;0;0" keyTimes="0;.04;.23;1" dur="1.7s" repeatCount="indefinite"/>
+  </path>
+</g>
+<circle cx="80" cy="75" r="18" fill="none" stroke="#fdba74" stroke-width="3">
+  <animate attributeName="r" values="9;32;38" keyTimes="0;.25;1" dur="1.7s" repeatCount="indefinite"/>
+  <animate attributeName="opacity" values=".85;.25;0" dur="1.7s" repeatCount="indefinite"/>
+</circle>
 </svg>

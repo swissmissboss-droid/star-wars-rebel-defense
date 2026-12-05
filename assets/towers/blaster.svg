@@ -34,4 +34,23 @@
 <circle cx="99" cy="29" r="2" fill="#fff" filter="url(#glow)"><animate attributeName="opacity" values="1;.45;1" dur="1.2s" repeatCount="indefinite"/></circle>
 
 <g fill="#fda4af" opacity=".9"><circle cx="48" cy="111" r="2"/><circle cx="112" cy="111" r="2"/></g>
+<!-- Twin E-Web bolts fire in synchronized bursts. -->
+<g filter="url(#glow)" stroke-linecap="round">
+  <g>
+    <path d="M61 27V7" stroke="#fff" stroke-width="3"/>
+    <path d="M61 27V8" stroke="#fb7185" stroke-width="7" opacity=".72"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -17;0 -28" keyTimes="0;.28;1" dur="1.18s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.2;.34" dur="1.18s" repeatCount="indefinite"/>
+  </g>
+  <g>
+    <path d="M99 27V7" stroke="#fff" stroke-width="3"/>
+    <path d="M99 27V8" stroke="#fb7185" stroke-width="7" opacity=".72"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -17;0 -28" keyTimes="0;.28;1" dur="1.18s" begin=".08s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.2;.34" dur="1.18s" begin=".08s" repeatCount="indefinite"/>
+  </g>
+</g>
+<g fill="#fff" filter="url(#glow)">
+  <circle cx="61" cy="27" r="5"><animate attributeName="opacity" values="0;1;0;0" keyTimes="0;.04;.18;1" dur="1.18s" repeatCount="indefinite"/></circle>
+  <circle cx="99" cy="27" r="5"><animate attributeName="opacity" values="0;1;0;0" keyTimes="0;.04;.18;1" dur="1.18s" begin=".08s" repeatCount="indefinite"/></circle>
+</g>
 </svg>

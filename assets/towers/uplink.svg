@@ -38,4 +38,22 @@
 <circle cx="80" cy="78" r="33" fill="none" stroke="#38bdf8" stroke-width="2" opacity=".55"><animate attributeName="r" values="30;40;30" dur="2.6s" repeatCount="indefinite"/><animate attributeName="opacity" values=".65;.08;.65" dur="2.6s" repeatCount="indefinite"/></circle>
 
 <g fill="#bae6fd" opacity=".9"><circle cx="48" cy="111" r="2"/><circle cx="112" cy="111" r="2"/></g>
+<!-- Uplink broadcasts a synchronized targeting pulse rather than firing a weapon. -->
+<g fill="none" stroke="#7dd3fc" stroke-width="2.5" filter="url(#glow)">
+  <circle cx="80" cy="78" r="13">
+    <animate attributeName="r" values="12;38;52" keyTimes="0;.55;1" dur="2.1s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values=".95;.45;0" dur="2.1s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="80" cy="78" r="13">
+    <animate attributeName="r" values="12;38;52" keyTimes="0;.55;1" dur="2.1s" begin="1.05s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values=".95;.45;0" dur="2.1s" begin="1.05s" repeatCount="indefinite"/>
+  </circle>
+  <path d="M80 44V15M114 78h29M80 112v29M46 78H17" stroke-width="3" stroke-linecap="round">
+    <animate attributeName="opacity" values=".12;1;.12" dur="1.05s" repeatCount="indefinite"/>
+  </path>
+</g>
+<circle cx="80" cy="78" r="8" fill="#e0f2fe" filter="url(#glow)">
+  <animate attributeName="r" values="6;11;6" dur="1.05s" repeatCount="indefinite"/>
+  <animate attributeName="opacity" values=".55;1;.55" dur="1.05s" repeatCount="indefinite"/>
+</circle>
 </svg>

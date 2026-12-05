@@ -34,4 +34,23 @@
 <circle cx="98.5" cy="35" r="3" fill="#fff7ed" filter="url(#glow)"><animate attributeName="opacity" values="1;.6;1" dur="1.6s" repeatCount="indefinite"/></circle>
 
 <g fill="#fcd34d" opacity=".9"><circle cx="48" cy="111" r="2"/><circle cx="112" cy="111" r="2"/></g>
+<!-- Paired proton pods leave their launch tubes with hot exhaust trails. -->
+<g filter="url(#glow)">
+  <g>
+    <path d="M61 37l-4-12 4-7 4 7Z" fill="#fff7ed" stroke="#f59e0b" stroke-width="2"/>
+    <path d="M61 51V35" stroke="#fb923c" stroke-width="4" stroke-linecap="round"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -22;0 -43" keyTimes="0;.5;1" dur="1.65s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.04;.68;1" dur="1.65s" repeatCount="indefinite"/>
+  </g>
+  <g>
+    <path d="M99 37l-4-12 4-7 4 7Z" fill="#fff7ed" stroke="#f59e0b" stroke-width="2"/>
+    <path d="M99 51V35" stroke="#fb923c" stroke-width="4" stroke-linecap="round"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -22;0 -43" keyTimes="0;.5;1" dur="1.65s" begin=".22s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.04;.68;1" dur="1.65s" begin=".22s" repeatCount="indefinite"/>
+  </g>
+</g>
+<g fill="#fff7ed" filter="url(#glow)">
+  <circle cx="61" cy="35" r="7"><animate attributeName="opacity" values="0;1;0;0" keyTimes="0;.04;.2;1" dur="1.65s" repeatCount="indefinite"/></circle>
+  <circle cx="99" cy="35" r="7"><animate attributeName="opacity" values="0;1;0;0" keyTimes="0;.04;.2;1" dur="1.65s" begin=".22s" repeatCount="indefinite"/></circle>
+</g>
 </svg>
