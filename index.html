@@ -2704,7 +2704,7 @@
 
       lives: 20,
       credits: 100,
-      wave: 0,
+      wave: -1,
       bestWave: loadBestWaveRecord(),
       newRecordReached: false,
       waveActive: false,
@@ -2763,7 +2763,7 @@
           return copy;
         });
         const save = {
-          version: 3,
+          version: 4,
           mapIndex: state.mapIndex,
           lives: state.lives,
           credits: state.credits,
@@ -2797,7 +2797,7 @@
       } catch (e) {
         save = null;
       }
-      if (!save || ![1, 2, 3].includes(save.version) || !MAPS[save.mapIndex]) {
+      if (!save || ![1, 2, 3, 4].includes(save.version) || !MAPS[save.mapIndex]) {
         updateSaveMenuControls();
         return false;
       }
@@ -2809,7 +2809,8 @@
       state.credits = save.version === 1
         ? Math.max(0, Math.round(100 + (savedCredits - 350) * 0.4))
         : savedCredits;
-      state.wave = Math.max(0, Number(save.wave) || 0);
+      const savedWave = Number.isFinite(Number(save.wave)) ? Number(save.wave) : 0;
+      state.wave = save.version < 4 && savedWave === 0 ? -1 : Math.max(-1, savedWave);
       state.bestWave = Math.max(state.bestWave, Number(save.bestWave) || 0);
       state.waveActive = !!save.waveActive;
       state.waveTotalEnemies = Math.max(0, Number(save.waveTotalEnemies) || 0);
@@ -2886,7 +2887,7 @@
 
       state.lives = 20;
       state.credits = 100;
-      state.wave = 0;
+      state.wave = -1;
       state.newRecordReached = false;
       state.waveActive = false;
       state.waveTotalEnemies = 0;
@@ -3026,7 +3027,7 @@
     }
 
     function computeWaveSupplyGrant(waveNum) {
-      const safeWave = Math.max(1, Number.isFinite(waveNum) ? waveNum : 1);
+      const safeWave = Math.max(0, Number.isFinite(waveNum) ? waveNum : 1);
       const grant =
         ENDLESS_CONFIG.baseSupplyGrant +
         Math.max(0, safeWave - 1) * ENDLESS_CONFIG.waveSupplyGrowth +
@@ -3059,8 +3060,10 @@
         }
       };
 
-      // Handcrafted introductory Waves 1-15, using the complete 11-unit roster.
-      if (waveNum === 1) {
+      // Handcrafted introductory Waves 0-15, using the complete 11-unit roster.
+      if (waveNum === 0) {
+        addGroup('sentry', 5, 0.95);
+      } else if (waveNum === 1) {
         addGroup('sentry', 8, 0.95);
       } else if (waveNum === 2) {
         addGroup('sentry', 10, 0.8);
@@ -5127,7 +5130,7 @@
       if (force || hudCache.wave !== state.wave || hudCache.waveActive !== state.waveActive || hudCache.paused !== state.paused) {
         hudCache.wave = state.wave;
         hudCache.waveActive = state.waveActive;
-        document.getElementById('hudWave').textContent = `WAVE ${state.wave}`;
+        document.getElementById('hudWave').textContent = `WAVE ${Math.max(0, state.wave)}`;
 
         const nextBtn = document.getElementById('btnNextWave');
         nextBtn.disabled = state.waveActive || state.paused;
