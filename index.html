@@ -749,6 +749,48 @@
       touch-action: none;
     }
 
+    /* Live SVG image elements are used for battlefield enemies so SMIL animation runs. */
+    .enemy-sprite-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .enemy-sprite-node {
+      position: absolute;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      will-change: left, top;
+    }
+    .enemy-sprite-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      object-fit: contain;
+      transform-origin: center center;
+      will-change: transform;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .enemy-sprite-health {
+      position: absolute;
+      left: 50%;
+      display: none;
+      box-sizing: border-box;
+      overflow: hidden;
+      transform: translateX(-50%);
+      border: 1px solid rgba(226, 232, 240, 0.32);
+      background: rgba(2, 6, 23, 0.92);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+    }
+    .enemy-sprite-health-fill {
+      height: 100%;
+      width: 100%;
+    }
+
     .tactical-banner {
       position: absolute;
       top: 0.65rem;
@@ -1526,6 +1568,7 @@
       <!-- CENTER COLUMN: PLANETARY BATTLEFIELD -->
       <main id="canvasContainer" class="battlefield-stage scanlines">
         <canvas id="gameCanvas"></canvas>
+        <div id="enemySpriteLayer" class="enemy-sprite-layer" aria-hidden="true"></div>
 
         <div id="tacticalBanner" class="holo-panel tactical-banner font-display">
           Select a Defense from the Armory &amp; Deploy on Open Terrain
@@ -2390,6 +2433,7 @@
       interdictor: 'interdictor.svg',
       krayt: 'krayt_dragon.svg'
     };
+    // This cache is used for small inspector portraits. Battlefield sprites use live <img> nodes.
     const ENEMY_SPRITE_CACHE = Object.create(null);
     for (const [type, filename] of Object.entries(ENEMY_SPRITE_FILES)) {
       const sprite = new Image();
@@ -2398,8 +2442,92 @@
       ENEMY_SPRITE_CACHE[type] = sprite;
     }
 
+    const enemySpriteLayer = document.getElementById('enemySpriteLayer');
+    const enemySpriteNodes = new Map();
+    const activeEnemySpriteIds = new Set();
+    let enemySpriteCssScale = 1;
+    let enemySpriteOffsetX = 0;
+    let enemySpriteOffsetY = 0;
+
     function getEnemySpriteSize(enemy) {
       return Math.min(160, 112 + Math.max(0, enemy.radius - 13) * 2.3);
+    }
+
+    function beginEnemySpriteFrame(shakeX, shakeY) {
+      const rect = canvas.getBoundingClientRect();
+      enemySpriteCssScale = rect.width > 0 ? rect.width / LOGICAL_W : 1;
+      enemySpriteOffsetX = canvas.offsetLeft;
+      enemySpriteOffsetY = canvas.offsetTop;
+      const dx = shakeX * enemySpriteCssScale;
+      const dy = shakeY * enemySpriteCssScale;
+      enemySpriteLayer.style.transform = (dx || dy) ? `translate(${dx}px, ${dy}px)` : 'none';
+      activeEnemySpriteIds.clear();
+    }
+
+    function syncEnemySpriteNode(enemy, drawOrder, spriteSize) {
+      const id = String(enemy.id);
+      activeEnemySpriteIds.add(id);
+      let entry = enemySpriteNodes.get(id);
+
+      if (!entry) {
+        const node = document.createElement('div');
+        node.className = 'enemy-sprite-node';
+
+        const art = document.createElement('img');
+        art.className = 'enemy-sprite-art';
+        art.alt = '';
+        art.draggable = false;
+        art.decoding = 'async';
+        const filename = ENEMY_SPRITE_FILES[enemy.type];
+        if (filename) art.src = 'assets/enemies/' + filename;
+        node.appendChild(art);
+
+        const health = document.createElement('div');
+        health.className = 'enemy-sprite-health';
+        const healthFill = document.createElement('div');
+        healthFill.className = 'enemy-sprite-health-fill';
+        health.appendChild(healthFill);
+        node.appendChild(health);
+
+        enemySpriteLayer.appendChild(node);
+        entry = { node, art, health, healthFill };
+        enemySpriteNodes.set(id, entry);
+      }
+
+      const cssSize = spriteSize * enemySpriteCssScale;
+      const scale = enemySpriteCssScale;
+      entry.node.style.left = `${enemySpriteOffsetX + enemy.x * scale}px`;
+      entry.node.style.top = `${enemySpriteOffsetY + enemy.y * scale}px`;
+      entry.node.style.width = `${cssSize}px`;
+      entry.node.style.height = `${cssSize}px`;
+      entry.node.style.zIndex = String(10 + drawOrder);
+
+      const angle = (Number.isFinite(enemy.angle) ? enemy.angle : 0) + Math.PI / 2;
+      entry.art.style.transform = `rotate(${angle}rad)`;
+
+      const showHealth = enemy.hp < enemy.maxHp || enemy.isBoss || state.inspectedEnemy === enemy;
+      if (showHealth) {
+        const barWidth = enemy.isBoss ? 54 : (enemy.radius >= 21 ? 38 : 30);
+        const barHeight = enemy.isBoss ? 5 : 3.5;
+        const pct = Math.max(0, Math.min(1, enemy.hp / enemy.maxHp));
+        entry.health.style.display = 'block';
+        entry.health.style.width = `${barWidth * scale}px`;
+        entry.health.style.height = `${barHeight * scale}px`;
+        entry.health.style.top = `${-12 * scale}px`;
+        entry.healthFill.style.width = `${pct * 100}%`;
+        entry.healthFill.style.background = pct > 0.5 ? '#22c55e' : pct > 0.25 ? '#f59e0b' : '#ef4444';
+      } else {
+        entry.health.style.display = 'none';
+      }
+    }
+
+    function finishEnemySpriteFrame() {
+      for (const [id, entry] of enemySpriteNodes) {
+        if (!activeEnemySpriteIds.has(id)) {
+          entry.node.remove();
+          enemySpriteNodes.delete(id);
+        }
+      }
     }
 
     let renderScale = 1;
@@ -4275,11 +4403,11 @@
       ctx.restore();
     }
 
-    function drawEnemy(e) {
-      ctx.save();
+    function drawEnemy(e, drawOrder = 0) {
       const spriteSize = getEnemySpriteSize(e);
+      syncEnemySpriteNode(e, drawOrder, spriteSize);
 
-      // Ground shadow remains underneath each animated unit.
+      ctx.save();
       ctx.fillStyle = 'rgba(2, 6, 23, 0.48)';
       ctx.beginPath();
       ctx.ellipse(
@@ -4292,13 +4420,9 @@
 
       if (e.isBoss) {
         const bossPulse = 0.5 + Math.sin(state.animTime * 4) * 0.12;
-        if (e.type === 'rancor') {
-          ctx.strokeStyle = 'rgba(249, 115, 22, ' + bossPulse + ')';
-        } else if (e.type === 'krayt') {
-          ctx.strokeStyle = 'rgba(234, 179, 8, ' + bossPulse + ')';
-        } else {
-          ctx.strokeStyle = 'rgba(56, 189, 248, ' + bossPulse + ')';
-        }
+        ctx.strokeStyle = e.type === 'rancor' ? 'rgba(249, 115, 22, ' + bossPulse + ')'
+          : e.type === 'krayt' ? 'rgba(234, 179, 8, ' + bossPulse + ')'
+          : 'rgba(56, 189, 248, ' + bossPulse + ')';
         ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.arc(e.x, e.y, e.radius + 7 + Math.sin(state.animTime * 3) * 1.5, 0, Math.PI * 2);
@@ -4326,42 +4450,10 @@
         ctx.stroke();
         ctx.setLineDash([]);
       }
-
-      // SVGs face upward by default; rotate them to match the route heading.
-      ctx.translate(e.x, e.y);
-      ctx.rotate((Number.isFinite(e.angle) ? e.angle : 0) + Math.PI / 2);
-      const sprite = ENEMY_SPRITE_CACHE[e.type];
-      if (sprite && sprite.complete && sprite.naturalWidth > 0) {
-        ctx.drawImage(sprite, -spriteSize / 2, -spriteSize / 2, spriteSize, spriteSize);
-      } else {
-        ctx.fillStyle = e.color || '#64748b';
-        ctx.beginPath();
-        ctx.arc(0, 0, Math.max(8, e.radius * 0.82), 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = e.accent || '#e2e8f0';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      }
       ctx.restore();
-
-      // Health bars remain outside the sprite and above taller units.
-      if (e.hp < e.maxHp || e.isBoss || state.inspectedEnemy === e) {
-        const bw = e.isBoss ? 54 : (e.radius >= 21 ? 38 : 30);
-        const bh = e.isBoss ? 5 : 3.5;
-        const bx = e.x - bw / 2;
-        const by = e.y - Math.max(e.radius + 10, spriteSize * 0.31) - (e.isBoss ? 13 : 10);
-        const pct = Math.max(0, Math.min(1, e.hp / e.maxHp));
-        ctx.fillStyle = 'rgba(2, 6, 23, 0.88)';
-        ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
-        ctx.fillStyle = pct > 0.5 ? '#22c55e' : pct > 0.25 ? '#f59e0b' : '#ef4444';
-        ctx.fillRect(bx, by, bw * pct, bh);
-        ctx.strokeStyle = 'rgba(226, 232, 240, 0.32)';
-        ctx.lineWidth = 0.7;
-        ctx.strokeRect(bx, by, bw, bh);
-      }
     }
 
-    function drawProjectile(p) {
+        function drawProjectile(p) {
       ctx.save();
       if (p.kind === 'blaster') {
         const glow = getGlowSprite('#fb7185', 14);
@@ -4490,9 +4582,13 @@
       ctx.save();
       ctx.scale(renderScale, renderScale);
 
+      let frameShakeX = 0;
+      let frameShakeY = 0;
       if (state.shakeTimer > 0) {
         const mag = state.shakeIntensity * (state.shakeTimer / 0.25);
-        ctx.translate((Math.random() - 0.5) * mag * 2, (Math.random() - 0.5) * mag * 2);
+        frameShakeX = (Math.random() - 0.5) * mag * 2;
+        frameShakeY = (Math.random() - 0.5) * mag * 2;
+        ctx.translate(frameShakeX, frameShakeY);
       }
 
       // 1. Pre-rendered Planetary Terrain
@@ -4611,11 +4707,13 @@
         drawTower(state.towers[i]);
       }
 
-      // 8. Y-Sorted Enemies (in-place sort, zero array cloning)
+      // 8. Y-Sorted Enemies. Animated art is rendered as live SVG images above the canvas.
       state.enemies.sort((a, b) => a.y - b.y);
+      beginEnemySpriteFrame(frameShakeX, frameShakeY);
       for (let i = 0; i < state.enemies.length; i++) {
-        drawEnemy(state.enemies[i]);
+        drawEnemy(state.enemies[i], i);
       }
+      finishEnemySpriteFrame();
 
       // 9. Additive Projectiles, Muzzle Flashes, Shockwaves, Particles
       ctx.save();
