@@ -1577,6 +1577,10 @@
         Select a planetary sector to defend against endless Imperial waves. Deploy Rebel emplacements, inspect enemy formations, and survive as many waves as possible.
       </p>
 
+      <div style="display:flex;gap:0.55rem;justify-content:center;flex-wrap:wrap;margin:0.8rem 0 1rem;">
+        <button id="btnContinueSaved" class="holo-btn holo-btn--emerald hud-btn hidden">▶ CONTINUE SAVED GAME</button>
+        <button id="btnClearSaved" class="holo-btn holo-btn--danger hud-btn hidden">CLEAR SAVE</button>
+      </div>
       <div id="sectorGrid" class="map-grid">
         <button class="map-card map-card--hoth" data-map="0">
           <div>
@@ -2512,6 +2516,9 @@
     // =========================================================================
     // 4. GAME STATE & MULTI-ROUTE MAP LOADING
     // =========================================================================
+    const SAVE_KEY = 'rebelDefense.save.v1';
+    let lastAutosaveAt = 0;
+
     const state = {
       screen: 'menu', // 'menu' | 'playing' | 'gameover'
       mapIndex: 0,
@@ -2564,6 +2571,123 @@
       shakeIntensity: 0,
       animTime: 0
     };
+
+    function updateSaveMenuControls() {
+      const continueBtn = document.getElementById('btnContinueSaved');
+      const clearBtn = document.getElementById('btnClearSaved');
+      if (!continueBtn || !clearBtn) return;
+      let hasSave = false;
+      try { hasSave = !!window.localStorage.getItem(SAVE_KEY); } catch (e) {}
+      continueBtn.classList.toggle('hidden', !hasSave);
+      clearBtn.classList.toggle('hidden', !hasSave);
+    }
+
+    function saveGameProgress() {
+      if (state.screen !== 'playing' || !state.currentMap) return;
+      try {
+        const enemies = state.enemies.map(enemy => {
+          const copy = { ...enemy };
+          delete copy.waypoints;
+          return copy;
+        });
+        const save = {
+          version: 1,
+          mapIndex: state.mapIndex,
+          lives: state.lives,
+          credits: state.credits,
+          wave: state.wave,
+          bestWave: state.bestWave,
+          waveActive: state.waveActive,
+          waveTotalEnemies: state.waveTotalEnemies,
+          waveSpawnedEnemies: state.waveSpawnedEnemies,
+          spawnQueue: state.spawnQueue,
+          spawnCursor: state.spawnCursor,
+          spawnTimer: state.spawnTimer,
+          nextRouteCursor: state.nextRouteCursor,
+          totalKills: state.totalKills,
+          bossesDefeated: state.bossesDefeated,
+          survivalTime: state.survivalTime,
+          speedMult: state.speedMult,
+          towers: state.towers,
+          enemies
+        };
+        window.localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+        updateSaveMenuControls();
+      } catch (e) {
+        console.warn('Unable to save Rebel Defense progress:', e);
+      }
+    }
+
+    function restoreSavedGame() {
+      let save;
+      try {
+        save = JSON.parse(window.localStorage.getItem(SAVE_KEY) || 'null');
+      } catch (e) {
+        save = null;
+      }
+      if (!save || save.version !== 1 || !MAPS[save.mapIndex]) {
+        updateSaveMenuControls();
+        return false;
+      }
+
+      loadMap(save.mapIndex);
+      state.lives = Math.max(0, Number(save.lives) || 0);
+      state.credits = Math.max(0, Number(save.credits) || 0);
+      state.wave = Math.max(0, Number(save.wave) || 0);
+      state.bestWave = Math.max(state.bestWave, Number(save.bestWave) || 0);
+      state.waveActive = !!save.waveActive;
+      state.waveTotalEnemies = Math.max(0, Number(save.waveTotalEnemies) || 0);
+      state.waveSpawnedEnemies = Math.max(0, Number(save.waveSpawnedEnemies) || 0);
+      state.spawnQueue = Array.isArray(save.spawnQueue) ? save.spawnQueue : [];
+      state.spawnCursor = Math.max(0, Number(save.spawnCursor) || 0);
+      state.spawnTimer = Math.max(0, Number(save.spawnTimer) || 0);
+      state.nextRouteCursor = Math.max(0, Number(save.nextRouteCursor) || 0);
+      state.totalKills = Math.max(0, Number(save.totalKills) || 0);
+      state.bossesDefeated = Math.max(0, Number(save.bossesDefeated) || 0);
+      state.survivalTime = Math.max(0, Number(save.survivalTime) || 0);
+      state.speedMult = 1;
+
+      state.towers = (Array.isArray(save.towers) ? save.towers : []).filter(t =>
+        t && TOWER_DEFS[t.type] && Number.isInteger(t.c) && Number.isInteger(t.r) &&
+        t.c >= 0 && t.c < COLS && t.r >= 0 && t.r < ROWS
+      ).map(t => ({ ...t }));
+      for (const tower of state.towers) {
+        if (state.grid[tower.r]) state.grid[tower.r][tower.c] = 'tower';
+      }
+
+      state.enemies = (Array.isArray(save.enemies) ? save.enemies : []).filter(e =>
+        e && ENEMY_DEFS[e.type] && Number.isInteger(e.pathIndex) &&
+        !!state.pixelPaths[e.pathIndex]
+      ).map(e => ({
+        ...ENEMY_DEFS[e.type],
+        ...e,
+        waypoints: state.pixelPaths[e.pathIndex]
+      }));
+
+      state.projectiles = [];
+      state.particles = [];
+      state.shockwaves = [];
+      state.muzzleFlashes = [];
+      state.decals = [];
+      state.floatingTexts = [];
+      state.paused = true;
+      state.autoPausedByVisibility = false;
+      state.screen = 'playing';
+      state.inspectedTower = null;
+      state.inspectedEnemy = null;
+
+      document.getElementById('startModal').classList.add('hidden');
+      document.getElementById('endModal').classList.add('hidden');
+      updateHUD(true);
+      resizeCanvas();
+      showBanner('SAVE RESTORED — DEFENSE PAUSED');
+      return true;
+    }
+
+    function clearSavedGame() {
+      try { window.localStorage.removeItem(SAVE_KEY); } catch (e) {}
+      updateSaveMenuControls();
+    }
 
     const hudCache = {
       lives: null,
@@ -5023,6 +5147,7 @@
     }
 
     function triggerEndGame() {
+      clearSavedGame();
       state.screen = 'gameover';
       state.paused = true;
       const modal = document.getElementById('endModal');
@@ -5227,6 +5352,7 @@
     });
 
     document.getElementById('btnMenu').addEventListener('click', () => {
+      saveGameProgress();
       state.screen = 'menu';
       state.paused = true;
       closeMobileDrawers();
@@ -5236,6 +5362,14 @@
     });
 
     // Sector Selection & End Modal Controls
+    document.getElementById('btnContinueSaved').addEventListener('click', restoreSavedGame);
+    document.getElementById('btnClearSaved').addEventListener('click', () => {
+      if (window.confirm('Clear your saved Rebel Defense progress? This cannot be undone.')) {
+        clearSavedGame();
+        showBanner('SAVED GAME CLEARED');
+      }
+    });
+
     document.getElementById('sectorGrid').addEventListener('click', e => {
       const card = e.target.closest('.map-card');
       if (!card) return;
@@ -5244,6 +5378,7 @@
       sound.init();
       document.getElementById('startModal').classList.add('hidden');
       document.getElementById('endModal').classList.add('hidden');
+      clearSavedGame();
       state.screen = 'playing';
       loadMap(mapIdx);
       resizeCanvas();
@@ -5251,6 +5386,7 @@
 
     document.getElementById('btnRestartSector').addEventListener('click', () => {
       document.getElementById('endModal').classList.add('hidden');
+      clearSavedGame();
       state.screen = 'playing';
       loadMap(state.mapIndex);
       resizeCanvas();
@@ -5354,14 +5490,24 @@
       lastTimestamp = timestamp;
 
       update(dt);
+      if (state.screen === 'playing' && timestamp - lastAutosaveAt >= 3000) {
+        saveGameProgress();
+        lastAutosaveAt = timestamp;
+      }
       render();
       requestAnimationFrame(gameLoop);
     }
+
+    window.addEventListener('pagehide', saveGameProgress);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) saveGameProgress();
+    });
 
     window.addEventListener('load', () => {
       resizeCanvas();
       renderSectorPreviews();
       renderArmoryCards();
+      updateSaveMenuControls();
       requestAnimationFrame(gameLoop);
     });
   </script>
