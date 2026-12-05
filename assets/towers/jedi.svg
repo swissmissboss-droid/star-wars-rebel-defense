@@ -25,28 +25,21 @@
   <path d="M57 76 42 92l10 9 18-13M103 76l15 16-10 9-18-13" fill="#475569"/>
   <path d="M76 70h8v31h-8z" fill="#0f172a"/>
 </g>
-<g transform="rotate(34 105 79)">
-  <rect x="101" y="25" width="8" height="73" rx="4" fill="#22c55e" opacity=".25" filter="url(#glow)"/>
-  <rect x="103" y="27" width="4" height="70" rx="2" fill="#86efac" filter="url(#glow)"/>
-  <rect x="100" y="91" width="10" height="12" rx="3" fill="#94a3b8" stroke="#1e293b" stroke-width="2"/>
-  <rect x="102" y="95" width="6" height="4" rx="1" fill="#f8fafc"/>
+<!-- The saber and hilt rotate together around the guardian's hand. -->
+<g>
+  <animateTransform attributeName="transform" type="rotate"
+    values="0 95 94;0 95 94;-55 95 94;38 95 94;0 95 94;0 95 94"
+    keyTimes="0;.16;.39;.61;.82;1" dur="1.28s" repeatCount="indefinite"/>
+  <g transform="rotate(34 105 79)">
+    <rect x="101" y="25" width="8" height="73" rx="4" fill="#22c55e" opacity=".32" filter="url(#glow)"/>
+    <rect x="103" y="27" width="4" height="70" rx="2" fill="#86efac" filter="url(#glow)"/>
+    <rect x="100" y="91" width="10" height="12" rx="3" fill="#94a3b8" stroke="#1e293b" stroke-width="2"/>
+    <rect x="102" y="95" width="6" height="4" rx="1" fill="#f8fafc"/>
+  </g>
 </g>
 <path d="M59 119q21 9 42 0" fill="none" stroke="#86efac" stroke-width="2" opacity=".65"/>
 <circle cx="80" cy="52" r="16" fill="none" stroke="#86efac" stroke-width="2" opacity=".22"><animate attributeName="r" values="14;18;14" dur="2.4s" repeatCount="indefinite"/></circle>
 
 <g fill="#86efac" opacity=".9"><circle cx="48" cy="111" r="2"/><circle cx="112" cy="111" r="2"/></g>
-<!-- The guardian performs a sweeping lightsaber attack. -->
-<g fill="none" stroke-linecap="round" filter="url(#glow)">
-  <path d="M111 37 Q148 78 111 121" stroke="#22c55e" stroke-width="15" opacity=".3">
-    <animateTransform attributeName="transform" type="rotate" values="-65 80 80;50 80 80;185 80 80" dur="1.28s" repeatCount="indefinite"/>
-    <animate attributeName="opacity" values="0;.65;0;0" keyTimes="0;.18;.5;1" dur="1.28s" repeatCount="indefinite"/>
-  </path>
-  <path d="M111 37 Q148 78 111 121" stroke="#bbf7d0" stroke-width="5">
-    <animateTransform attributeName="transform" type="rotate" values="-65 80 80;50 80 80;185 80 80" dur="1.28s" repeatCount="indefinite"/>
-    <animate attributeName="opacity" values="0;1;0;0" keyTimes="0;.18;.5;1" dur="1.28s" repeatCount="indefinite"/>
-  </path>
-</g>
-<path d="M80 32l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z" fill="#dcfce7" filter="url(#glow)">
-  <animate attributeName="opacity" values="0;1;0;0" keyTimes="0;.18;.35;1" dur="1.28s" repeatCount="indefinite"/>
-</path>
+<!-- No separate swing arc: the actual saber in the guardian's hand performs the swing. -->
 </svg>
