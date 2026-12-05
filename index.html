@@ -1975,11 +1975,11 @@
       wave15HpScale: 1 + 14 * 0.16,
       linearHpSlope: 0.22,
       quadraticHpSlope: 0.0045,
-      // Economy scaling caps
-      baseClearBonus: 10,
-      linearClearBonus: 1.8,
-      sqrtClearBonus: 3,
-      maxClearBonus: 120
+      // Predictable per-wave supply contract. Kill bounties remain a separate reward.
+      baseSupplyGrant: 54,
+      waveSupplyGrowth: 2.2,
+      waveSupplySqrtGrowth: 4,
+      maxSupplyGrant: 125
     };
 
     function loadBestWaveRecord() {
@@ -2763,7 +2763,7 @@
           return copy;
         });
         const save = {
-          version: 2,
+          version: 3,
           mapIndex: state.mapIndex,
           lives: state.lives,
           credits: state.credits,
@@ -2797,7 +2797,7 @@
       } catch (e) {
         save = null;
       }
-      if (!save || ![1, 2].includes(save.version) || !MAPS[save.mapIndex]) {
+      if (!save || ![1, 2, 3].includes(save.version) || !MAPS[save.mapIndex]) {
         updateSaveMenuControls();
         return false;
       }
@@ -3025,12 +3025,13 @@
       return Math.min(ENDLESS_CONFIG.maxSafeHpScale, rawScale);
     }
 
-    function computeWaveClearBonus(waveNum) {
-      const raw =
-        ENDLESS_CONFIG.baseClearBonus +
-        waveNum * ENDLESS_CONFIG.linearClearBonus +
-        Math.sqrt(Math.max(0, waveNum)) * ENDLESS_CONFIG.sqrtClearBonus;
-      return Math.min(ENDLESS_CONFIG.maxClearBonus, Math.round(raw));
+    function computeWaveSupplyGrant(waveNum) {
+      const safeWave = Math.max(1, Number.isFinite(waveNum) ? waveNum : 1);
+      const grant =
+        ENDLESS_CONFIG.baseSupplyGrant +
+        Math.max(0, safeWave - 1) * ENDLESS_CONFIG.waveSupplyGrowth +
+        Math.sqrt(safeWave) * ENDLESS_CONFIG.waveSupplySqrtGrowth;
+      return Math.min(ENDLESS_CONFIG.maxSupplyGrant, Math.round(grant));
     }
 
     function getWaveMilestoneInfo(waveNum) {
@@ -3958,10 +3959,10 @@
         state.waveActive = false;
         state.spawnQueue = [];
         state.spawnCursor = 0;
-        const clearBonus = computeWaveClearBonus(state.wave);
-        state.credits += clearBonus;
+        const supplyGrant = computeWaveSupplyGrant(state.wave);
+        state.credits += supplyGrant;
         sound.playChime(true);
-        spawnFloatingText(LOGICAL_W * 0.5, LOGICAL_H * 0.25, `WAVE ${state.wave} CLEARED +${clearBonus} ₹`, '#4ade80');
+        spawnFloatingText(LOGICAL_W * 0.5, LOGICAL_H * 0.25, `WAVE ${state.wave} CLEARED — SUPPLY GRANT +${supplyGrant} ₹`, '#4ade80');
         updateHUD();
 
         const nextMilestone = getWaveMilestoneInfo(state.wave + 1);
