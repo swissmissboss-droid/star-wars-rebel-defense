@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="atat_hull" x1="12%" y1="8%" x2="88%" y2="92%">
+      <stop offset="0%" stop-color="#f1f5f9"/>
+      <stop offset="48%" stop-color="#94a3b8"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <linearGradient id="atat_rib" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#64748b"/>
+      <stop offset="50%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <linearGradient id="atat_dark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="128" cy="134" rx="54" ry="86" fill="#050811" opacity="0.45"/>
+  <g stroke="#0f172a" stroke-width="2" stroke-linejoin="round">
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0 -10; 0 12; 0 -10" dur="1.48s" repeatCount="indefinite"/>
+      <rect x="76" y="54" width="16" height="26" rx="4" fill="url(#atat_dark)"/>
+      <circle cx="84" cy="76" r="11" fill="url(#atat_hull)"/>
+      <circle cx="84" cy="76" r="6" fill="#64748b" stroke="#334155" stroke-width="1.2"/>
+    </g>
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0 12; 0 -10; 0 12" dur="1.48s" repeatCount="indefinite"/>
+      <rect x="164" y="58" width="16" height="26" rx="4" fill="url(#atat_dark)"/>
+      <circle cx="172" cy="82" r="11" fill="url(#atat_hull)"/>
+      <circle cx="172" cy="82" r="6" fill="#64748b" stroke="#334155" stroke-width="1.2"/>
+    </g>
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0 10; 0 -12; 0 10" dur="1.48s" repeatCount="indefinite"/>
+      <rect x="76" y="156" width="16" height="26" rx="4" fill="url(#atat_dark)"/>
+      <circle cx="84" cy="180" r="11" fill="url(#atat_hull)"/>
+      <circle cx="84" cy="180" r="6" fill="#64748b" stroke="#334155" stroke-width="1.2"/>
+    </g>
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0 -12; 0 10; 0 -12" dur="1.48s" repeatCount="indefinite"/>
+      <rect x="164" y="154" width="16" height="26" rx="4" fill="url(#atat_dark)"/>
+      <circle cx="172" cy="178" r="11" fill="url(#atat_hull)"/>
+      <circle cx="172" cy="178" r="6" fill="#64748b" stroke="#334155" stroke-width="1.2"/>
+    </g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="rotate" values="-2.2 128 140; 2.2 128 140; -2.2 128 140" dur="1.48s" repeatCount="indefinite"/>
+    <g stroke="#0f172a" stroke-width="2">
+      <rect x="114" y="68" width="28" height="20" rx="3" fill="url(#atat_dark)"/>
+      <line x1="114" y1="74" x2="142" y2="74" stroke="#1e293b" stroke-width="2"/>
+      <line x1="114" y1="80" x2="142" y2="80" stroke="#1e293b" stroke-width="2"/>
+    </g>
+    <g stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round">
+      <animateTransform attributeName="transform" type="rotate" values="4 128 68; -4 128 68; 4 128 68" dur="1.48s" repeatCount="indefinite"/>
+      <path d="M 110 40 L 146 40 L 150 70 L 106 70 Z" fill="url(#atat_hull)"/>
+      <rect x="103" y="48" width="5" height="16" rx="1.5" fill="#64748b"/>
+      <rect x="148" y="48" width="5" height="16" rx="1.5" fill="#64748b"/>
+      <rect x="113" y="41.5" width="30" height="3.5" rx="1" fill="#dc2626" stroke="#450a0a" stroke-width="1"/>
+      <rect x="116" y="49" width="24" height="15" rx="2" fill="#cbd5e1" stroke="#334155" stroke-width="1.3"/>
+      <line x1="128" y1="49" x2="128" y2="64" stroke="#334155" stroke-width="1.2"/>
+    </g>
+    <g stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round">
+      <rect x="86" y="84" width="84" height="122" rx="8" fill="url(#atat_hull)"/>
+      <rect x="90" y="94" width="76" height="102" rx="4" fill="none" stroke="#334155" stroke-width="1.5"/>
+      <rect x="93" y="96" width="70" height="24" rx="2" fill="url(#atat_rib)" stroke="#334155" stroke-width="1.4"/>
+      <rect x="93" y="125" width="70" height="34" rx="2" fill="url(#atat_rib)" stroke="#334155" stroke-width="1.4"/>
+      <rect x="93" y="164" width="70" height="28" rx="2" fill="url(#atat_rib)" stroke="#334155" stroke-width="1.4"/>
+      <rect x="115" y="101" width="26" height="14" rx="2" fill="#94a3b8" stroke="#334155" stroke-width="1.2"/>
+      <rect x="113" y="131" width="30" height="22" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="1.3"/>
+      <circle cx="128" cy="142" r="5" fill="#64748b" stroke="#1e293b" stroke-width="1.2"/>
+      <rect x="102" y="204" width="52" height="10" rx="3" fill="url(#atat_dark)"/>
+    </g>
+  </g>
+</svg>

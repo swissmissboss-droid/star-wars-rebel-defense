@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="st_armor_white" x1="20%" y1="15%" x2="85%" y2="85%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="55%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <radialGradient id="st_helmet_grad" cx="42%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </radialGradient>
+    <linearGradient id="st_undersuit" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="128" cy="133" rx="34" ry="40" fill="#050811" opacity="0.4"/>
+  <g stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round">
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0 -4; 0 26; 0 -4" dur="0.56s" repeatCount="indefinite"/>
+      <path d="M 111 102 L 111 91 C 111 87, 121 87, 121 91 L 121 103 Z" fill="url(#st_armor_white)"/>
+      <rect x="112" y="92" width="8" height="3" rx="1" fill="#64748b" stroke="none"/>
+    </g>
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0 4; 0 -26; 0 4" dur="0.56s" repeatCount="indefinite"/>
+      <path d="M 135 152 L 135 164 C 135 168, 145 168, 145 164 L 145 151 Z" fill="url(#st_armor_white)"/>
+      <rect x="136" y="153" width="8" height="3" rx="1" fill="#64748b" stroke="none"/>
+    </g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="rotate" values="7 128 124; -7 128 124; 7 128 124" dur="0.56s" repeatCount="indefinite"/>
+    <g stroke="#0f172a" stroke-width="2" stroke-linejoin="round">
+      <g>
+        <animateTransform attributeName="transform" type="rotate" values="-14 104 116; 18 104 116; -14 104 116" dur="0.56s" repeatCount="indefinite"/>
+        <path d="M 103 116 C 95 110, 94 100, 99 95 C 103 92, 108 96, 108 103 L 110 116 Z" fill="url(#st_undersuit)"/>
+        <rect x="96" y="99" width="9" height="12" rx="4" transform="rotate(-14 100 105)" fill="url(#st_armor_white)"/>
+      </g>
+      <g>
+        <animateTransform attributeName="transform" type="rotate" values="-14 152 124; 18 152 124; -14 152 124" dur="0.56s" repeatCount="indefinite"/>
+        <path d="M 153 128 C 160 135, 161 146, 156 151 C 152 154, 147 150, 147 143 L 146 128 Z" fill="url(#st_undersuit)"/>
+        <rect x="150" y="133" width="9" height="12" rx="4" transform="rotate(-14 154 139)" fill="url(#st_armor_white)"/>
+      </g>
+      <rect x="106" y="110" width="44" height="34" rx="12" fill="url(#st_undersuit)"/>
+    </g>
+    <g stroke="#0f172a" stroke-width="1.9" stroke-linejoin="round">
+      <path d="M 108 113 C 115 107, 141 107, 148 113 L 145 136 C 136 140, 120 140, 111 136 Z" fill="url(#st_armor_white)"/>
+      <ellipse cx="101" cy="119" rx="9" ry="12" transform="rotate(-12 101 119)" fill="url(#st_armor_white)"/>
+      <ellipse cx="155" cy="123" rx="9" ry="12" transform="rotate(12 155 123)" fill="url(#st_armor_white)"/>
+      <rect x="115" y="128" width="26" height="18" rx="4" fill="url(#st_armor_white)"/>
+      <line x1="115" y1="136" x2="141" y2="136" stroke="#64748b" stroke-width="1.4"/>
+      <rect x="119" y="139" width="7" height="5" rx="1.5" fill="#cbd5e1" stroke="#475569" stroke-width="1.1"/>
+      <rect x="130" y="139" width="7" height="5" rx="1.5" fill="#cbd5e1" stroke="#475569" stroke-width="1.1"/>
+    </g>
+    <g stroke="#0f172a" stroke-width="2" stroke-linejoin="round">
+      <animateTransform attributeName="transform" type="rotate" values="-4 128 112; 4 128 112; -4 128 112" dur="0.56s" repeatCount="indefinite"/>
+      <path d="M 116 106 L 118 95 C 122 92, 134 92, 138 95 L 140 106 Z" fill="url(#st_armor_white)"/>
+      <path d="M 118 98 C 123 95.5, 133 95.5, 138 98 L 136 101 C 132 99, 124 99, 120 101 Z" fill="#0f172a" stroke="none"/>
+      <ellipse cx="128" cy="112" rx="14" ry="15" fill="url(#st_helmet_grad)"/>
+      <path d="M 124 100 L 132 100 L 131 119 L 125 119 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+      <rect x="122" y="121" width="4" height="3" rx="1" fill="#334155" stroke="none"/>
+      <rect x="130" y="121" width="4" height="3" rx="1" fill="#334155" stroke="none"/>
+    </g>
+  </g>
+</svg>

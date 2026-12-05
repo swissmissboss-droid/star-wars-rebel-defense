@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="int_hull_left" x1="0%" y1="0%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#f1f5f9"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <linearGradient id="int_hull_right" x1="0%" y1="50%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#94a3b8"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <radialGradient id="int_dome_grad" cx="38%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="35%" stop-color="#38bdf8"/>
+      <stop offset="75%" stop-color="#0369a1"/>
+      <stop offset="100%" stop-color="#0c4a6e"/>
+    </radialGradient>
+  </defs>
+  <polygon points="128,34 192,208 158,208 152,216 104,216 98,208 64,208" fill="#03050a" opacity="0.46"/>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 -2; 0 2; 0 -2" dur="1.8s" repeatCount="indefinite"/>
+    <g stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round">
+      <polygon points="128,28 66,202 128,202" fill="url(#int_hull_left)"/>
+      <polygon points="128,28 190,202 128,202" fill="url(#int_hull_right)"/>
+      <rect x="102" y="202" width="52" height="8" rx="2" fill="#334155"/>
+      <rect x="107" y="209" width="10" height="4.5" rx="1" fill="#38bdf8" stroke="none">
+        <animate attributeName="opacity" values="0.6;1;0.6" dur="0.5s" repeatCount="indefinite"/>
+      </rect>
+      <rect x="123" y="209" width="10" height="4.5" rx="1" fill="#38bdf8" stroke="none">
+        <animate attributeName="opacity" values="0.6;1;0.6" dur="0.5s" repeatCount="indefinite"/>
+      </rect>
+      <rect x="139" y="209" width="10" height="4.5" rx="1" fill="#38bdf8" stroke="none">
+        <animate attributeName="opacity" values="0.6;1;0.6" dur="0.5s" repeatCount="indefinite"/>
+      </rect>
+    </g>
+    <g stroke="#334155" stroke-width="1.2" fill="none">
+      <polygon points="128,58 88,186 168,186" stroke="#1e293b" stroke-width="1.5"/>
+      <line x1="128" y1="32" x2="128" y2="196" stroke="#1e293b" stroke-width="1.6"/>
+      <line x1="112" y1="84" x2="144" y2="84"/>
+      <line x1="100" y1="116" x2="156" y2="116"/>
+      <line x1="88" y1="148" x2="168" y2="148"/>
+      <line x1="78" y1="174" x2="178" y2="174"/>
+    </g>
+    <g>
+      <circle cx="105" cy="134" r="22" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="4 3" opacity="0.75">
+        <animateTransform attributeName="transform" type="rotate" from="0 105 134" to="360 105 134" dur="5s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="151" cy="134" r="22" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="4 3" opacity="0.75">
+        <animateTransform attributeName="transform" type="rotate" from="360 151 134" to="0 151 134" dur="5s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="105" cy="134" r="18" fill="url(#int_dome_grad)" stroke="#0f172a" stroke-width="2"/>
+      <circle cx="105" cy="134" r="11" fill="none" stroke="#bae6fd" stroke-width="0.8" opacity="0.65"/>
+      <line x1="87" y1="134" x2="123" y2="134" stroke="#0c4a6e" stroke-width="0.9"/>
+      <line x1="105" y1="116" x2="105" y2="152" stroke="#0c4a6e" stroke-width="0.9"/>
+      <circle cx="151" cy="134" r="18" fill="url(#int_dome_grad)" stroke="#0f172a" stroke-width="2"/>
+      <circle cx="151" cy="134" r="11" fill="none" stroke="#bae6fd" stroke-width="0.8" opacity="0.65"/>
+      <line x1="133" y1="134" x2="169" y2="134" stroke="#0c4a6e" stroke-width="0.9"/>
+      <line x1="151" y1="116" x2="151" y2="152" stroke="#0c4a6e" stroke-width="0.9"/>
+    </g>
+    <g stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round">
+      <polygon points="128,154 106,188 150,188" fill="#cbd5e1"/>
+      <rect x="122" y="174" width="12" height="14" rx="2" fill="#94a3b8"/>
+      <rect x="108" y="182" width="40" height="7" rx="2" fill="#e2e8f0"/>
+      <circle cx="115" cy="185.5" r="2.6" fill="#cbd5e1" stroke="#334155" stroke-width="1"/>
+      <circle cx="141" cy="185.5" r="2.6" fill="#cbd5e1" stroke="#334155" stroke-width="1"/>
+    </g>
+  </g>
+</svg>

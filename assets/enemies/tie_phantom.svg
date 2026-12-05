@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="tie_solar_panel" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="45%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#090d16"/>
+    </linearGradient>
+    <linearGradient id="tie_frame_grey" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#cbd5e1"/>
+      <stop offset="50%" stop-color="#64748b"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+    <radialGradient id="tie_canopy_glow" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#bae6fd"/>
+      <stop offset="50%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </radialGradient>
+  </defs>
+  <polygon points="128,58 208,158 172,198 128,184 84,198 48,158" fill="#03050a" opacity="0.42">
+    <animateTransform attributeName="transform" type="rotate" values="-3.5 128 134; 3.5 128 134; -3.5 128 134" dur="1.15s" repeatCount="indefinite"/>
+  </polygon>
+  <g>
+    <animateTransform attributeName="transform" type="rotate" values="-4.5 128 128; 4.5 128 128; -4.5 128 128" dur="1.15s" repeatCount="indefinite"/>
+    <polygon points="128,46 214,154 176,198 128,184 80,198 42,154" fill="#38bdf8" opacity="0.11">
+      <animate attributeName="opacity" values="0.05;0.18;0.05" dur="1.15s" repeatCount="indefinite"/>
+    </polygon>
+    <g stroke="#0f172a" stroke-width="2" stroke-linejoin="round">
+      <polygon points="116,112 76,94 46,152 82,192 114,162" fill="url(#tie_solar_panel)"/>
+      <polygon points="116,112 76,94 82,102 114,120" fill="url(#tie_frame_grey)" stroke-width="1.3"/>
+      <polygon points="46,152 82,192 86,184 54,150" fill="url(#tie_frame_grey)" stroke-width="1.3"/>
+      <line x1="114" y1="138" x2="50" y2="152" stroke="#64748b" stroke-width="2.2"/>
+      <line x1="94" y1="104" x2="82" y2="188" stroke="#475569" stroke-width="1.4"/>
+      <polygon points="140,112 180,94 210,152 174,192 142,162" fill="url(#tie_solar_panel)"/>
+      <polygon points="140,112 180,94 174,102 142,120" fill="url(#tie_frame_grey)" stroke-width="1.3"/>
+      <polygon points="210,152 174,192 170,184 202,150" fill="url(#tie_frame_grey)" stroke-width="1.3"/>
+      <line x1="142" y1="138" x2="206" y2="152" stroke="#64748b" stroke-width="2.2"/>
+      <line x1="162" y1="104" x2="174" y2="188" stroke="#475569" stroke-width="1.4"/>
+      <rect x="102" y="128" width="52" height="16" rx="3" fill="url(#tie_frame_grey)"/>
+    </g>
+    <g stroke="#0f172a" stroke-width="2" stroke-linejoin="round">
+      <polygon points="128,52 141,88 143,164 134,182 122,182 113,164 115,88" fill="url(#tie_frame_grey)"/>
+      <polygon points="128,64 136,88 128,96 120,88" fill="url(#tie_canopy_glow)" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="128" y1="64" x2="128" y2="96" stroke="#1e293b" stroke-width="1.2"/>
+      <line x1="120" y1="88" x2="136" y2="88" stroke="#1e293b" stroke-width="1.2"/>
+      <polygon points="128,96 132,118 131,188 125,188 124,118" fill="#1e293b" stroke="#0f172a" stroke-width="1.6"/>
+      <line x1="128" y1="98" x2="128" y2="186" stroke="#94a3b8" stroke-width="1.2"/>
+      <rect x="120" y="181" width="5" height="4.5" rx="1" fill="#38bdf8" stroke="none">
+        <animate attributeName="opacity" values="0.6;1;0.6" dur="0.35s" repeatCount="indefinite"/>
+      </rect>
+      <rect x="131" y="181" width="5" height="4.5" rx="1" fill="#38bdf8" stroke="none">
+        <animate attributeName="opacity" values="0.6;1;0.6" dur="0.35s" repeatCount="indefinite"/>
+      </rect>
+    </g>
+  </g>
+</svg>

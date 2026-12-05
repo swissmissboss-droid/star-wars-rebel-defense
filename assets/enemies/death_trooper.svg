@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="dt_black_armor" x1="18%" y1="12%" x2="85%" y2="88%">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="32%" stop-color="#1e293b"/>
+      <stop offset="75%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+    <radialGradient id="dt_helmet_grad" cx="38%" cy="34%" r="65%">
+      <stop offset="0%" stop-color="#64748b"/>
+      <stop offset="35%" stop-color="#1e293b"/>
+      <stop offset="80%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </radialGradient>
+    <linearGradient id="dt_pauldron_accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#090d16"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="128" cy="133" rx="37" ry="43" fill="#03050a" opacity="0.48"/>
+  <g stroke="#020617" stroke-width="1.9" stroke-linejoin="round">
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0 -3; 0 24; 0 -3" dur="0.72s" repeatCount="indefinite"/>
+      <path d="M 109 100 L 109 88 C 109 84, 120 84, 120 88 L 120 101 Z" fill="url(#dt_black_armor)"/>
+    </g>
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0 3; 0 -24; 0 3" dur="0.72s" repeatCount="indefinite"/>
+      <path d="M 136 154 L 136 167 C 136 171, 147 171, 147 167 L 147 153 Z" fill="url(#dt_black_armor)"/>
+    </g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="rotate" values="5.5 128 124; -5.5 128 124; 5.5 128 124" dur="0.72s" repeatCount="indefinite"/>
+    <g stroke="#020617" stroke-width="2" stroke-linejoin="round">
+      <g>
+        <animateTransform attributeName="transform" type="rotate" values="-11 102 116; 14 102 116; -11 102 116" dur="0.72s" repeatCount="indefinite"/>
+        <path d="M 100 116 C 92 109, 91 98, 97 93 C 101 90, 106 94, 106 102 L 108 116 Z" fill="#090d16"/>
+        <rect x="93" y="97" width="10" height="14" rx="4" transform="rotate(-12 98 104)" fill="url(#dt_black_armor)"/>
+      </g>
+      <g>
+        <animateTransform attributeName="transform" type="rotate" values="-11 154 124; 14 154 124; -11 154 124" dur="0.72s" repeatCount="indefinite"/>
+        <path d="M 156 128 C 164 136, 165 147, 159 152 C 155 155, 150 151, 150 143 L 148 128 Z" fill="#090d16"/>
+        <rect x="152" y="133" width="10" height="14" rx="4" transform="rotate(-12 157 140)" fill="url(#dt_black_armor)"/>
+      </g>
+    </g>
+    <g stroke="#020617" stroke-width="2" stroke-linejoin="round">
+      <path d="M 104 111 C 113 105, 143 105, 152 111 L 149 140 C 138 145, 118 145, 107 140 Z" fill="url(#dt_black_armor)"/>
+      <path d="M 113 111 L 116 138" stroke="#475569" stroke-width="1.4"/>
+      <path d="M 143 111 L 140 138" stroke="#475569" stroke-width="1.4"/>
+      <ellipse cx="98" cy="119" rx="10" ry="13.5" transform="rotate(-10 98 119)" fill="url(#dt_pauldron_accent)"/>
+      <ellipse cx="158" cy="123" rx="10" ry="13.5" transform="rotate(10 158 123)" fill="url(#dt_pauldron_accent)"/>
+      <path d="M 91 114 A 10 13 0 0 1 104 110" fill="none" stroke="#64748b" stroke-width="1.1"/>
+      <path d="M 152 114 A 10 13 0 0 1 165 118" fill="none" stroke="#64748b" stroke-width="1.1"/>
+      <rect x="114" y="128" width="28" height="20" rx="4" fill="url(#dt_black_armor)"/>
+      <rect x="118" y="132" width="20" height="5" rx="1.5" fill="#1e293b" stroke="#475569" stroke-width="0.9"/>
+      <circle cx="135" cy="143" r="1.4" fill="#10b981" stroke="none">
+        <animate attributeName="opacity" values="0.4;1;0.4" dur="1.1s" repeatCount="indefinite"/>
+      </circle>
+    </g>
+    <g stroke="#020617" stroke-width="2" stroke-linejoin="round">
+      <animateTransform attributeName="transform" type="rotate" values="-3 128 112; 3 128 112; -3 128 112" dur="0.72s" repeatCount="indefinite"/>
+      <path d="M 116 105 L 119 91 C 123 88, 133 88, 137 91 L 140 105 Z" fill="url(#dt_black_armor)"/>
+      <path d="M 119 95 C 124 92.5, 132 92.5, 137 95 L 135 97.5 C 131 95.8, 125 95.8, 121 97.5 Z" fill="#10b981" stroke="none"/>
+      <path d="M 121 95.5 C 125 94, 131 94, 135 95.5" fill="none" stroke="#a7f3d0" stroke-width="0.9"/>
+      <circle cx="121" cy="91.5" r="1.2" fill="#34d399" stroke="none"/>
+      <circle cx="135" cy="91.5" r="1.2" fill="#34d399" stroke="none"/>
+      <ellipse cx="128" cy="112" rx="14.5" ry="15.5" fill="url(#dt_helmet_grad)"/>
+      <path d="M 128 98 L 128 124" stroke="#64748b" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M 118 106 A 13 13 0 0 1 138 106" fill="none" stroke="#475569" stroke-width="1"/>
+    </g>
+  </g>
+</svg>
