@@ -31,7 +31,7 @@
 </g>
 <path d="M61 34v26M99 34v26" stroke="#fda4af" stroke-width="2" stroke-linecap="round" opacity=".6"/>
 <circle cx="61" cy="29" r="2" fill="#fff" filter="url(#glow)"><animate attributeName="opacity" values=".55;1;.55" dur="1.2s" repeatCount="indefinite"/></circle>
-<circle cx="99" cy="29" r="2" fill="#fff" filter="url(#glow)"><animate attributeName="opacity=" values="1;.45;1" dur="1.2s" repeatCount="indefinite"/></circle>
+<circle cx="99" cy="29" r="2" fill="#fff" filter="url(#glow)"><animate attributeName="opacity" values="1;.45;1" dur="1.2s" repeatCount="indefinite"/></circle>
 
 <g fill="#fda4af" opacity=".9"><circle cx="48" cy="111" r="2"/><circle cx="112" cy="111" r="2"/></g>
 </svg>
