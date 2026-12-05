@@ -372,6 +372,11 @@
       z-index: 15;
     }
 
+    /* Preserve intended grid tracks when the optional inspector is hidden. */
+    #leftIntelColumn { grid-column: 1; }
+    #canvasContainer { grid-column: 2; }
+    #rightArmoryColumn { grid-column: 3; }
+
     .panel-header-bar {
       display: flex;
       align-items: center;
@@ -2969,6 +2974,7 @@
       state.touchPreviewCell = null;
       state.inspectedTower = null;
       state.inspectedEnemy = null;
+      setInspectorPanelVisible(false);
 
       state.towers = [];
       state.enemies = [];
