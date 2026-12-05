@@ -766,13 +766,37 @@
       touch-action: none;
     }
 
-    /* Live SVG image elements are used for battlefield enemies so SMIL animation runs. */
+    /* Live SVG tower and enemy layers keep SMIL sprite animations running over the battlefield canvas. */
+    .tower-sprite-layer,
     .enemy-sprite-layer {
       position: absolute;
       inset: 0;
-      z-index: 2;
       overflow: visible;
       pointer-events: none;
+    }
+    .tower-sprite-layer {
+      z-index: 2;
+    }
+    .enemy-sprite-layer {
+      z-index: 3;
+    }
+    .tower-sprite-node {
+      position: absolute;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      will-change: left, top;
+    }
+    .tower-sprite-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      object-fit: contain;
+      transform-origin: center center;
+      will-change: transform;
+      user-select: none;
+      -webkit-user-drag: none;
     }
     .enemy-sprite-node {
       position: absolute;
@@ -1591,6 +1615,7 @@
       <!-- CENTER COLUMN: PLANETARY BATTLEFIELD -->
       <main id="canvasContainer" class="battlefield-stage scanlines">
         <canvas id="gameCanvas"></canvas>
+        <div id="towerSpriteLayer" class="tower-sprite-layer" aria-hidden="true"></div>
         <div id="enemySpriteLayer" class="enemy-sprite-layer" aria-hidden="true"></div>
 
         <div id="tacticalBanner" class="holo-panel tactical-banner font-display">
@@ -2554,6 +2579,87 @@
         if (!activeEnemySpriteIds.has(id)) {
           entry.node.remove();
           enemySpriteNodes.delete(id);
+        }
+      }
+    }
+
+    const TOWER_SPRITE_FILES = {
+      blaster: 'blaster.svg',
+      ion: 'ion.svg',
+      proton: 'proton.svg',
+      jedi: 'jedi.svg',
+      marksman: 'marksman.svg',
+      mortar: 'mortar.svg',
+      rotary: 'rotary.svg',
+      uplink: 'uplink.svg'
+    };
+    const towerSpriteLayer = document.getElementById('towerSpriteLayer');
+    const towerSpriteNodes = new Map();
+    const activeTowerSpriteIds = new Set();
+    let towerSpriteCssScale = 1;
+    let towerSpriteOffsetX = 0;
+    let towerSpriteOffsetY = 0;
+
+    function beginTowerSpriteFrame(shakeX, shakeY) {
+      const rect = canvas.getBoundingClientRect();
+      towerSpriteCssScale = rect.width > 0 ? rect.width / LOGICAL_W : 1;
+      towerSpriteOffsetX = canvas.offsetLeft;
+      towerSpriteOffsetY = canvas.offsetTop;
+      const dx = shakeX * towerSpriteCssScale;
+      const dy = shakeY * towerSpriteCssScale;
+      towerSpriteLayer.style.transform = (dx || dy) ? `translate(${dx}px, ${dy}px)` : 'none';
+      activeTowerSpriteIds.clear();
+    }
+
+    function syncTowerSpriteNode(tower, drawOrder) {
+      const id = `${tower.c}:${tower.r}`;
+      activeTowerSpriteIds.add(id);
+      let entry = towerSpriteNodes.get(id);
+
+      if (!entry) {
+        const node = document.createElement('div');
+        node.className = 'tower-sprite-node';
+
+        const art = document.createElement('img');
+        art.className = 'tower-sprite-art';
+        art.alt = '';
+        art.draggable = false;
+        art.decoding = 'async';
+        const filename = TOWER_SPRITE_FILES[tower.type];
+        if (filename) art.src = 'assets/towers/' + filename + '?v=4';
+        node.appendChild(art);
+
+        towerSpriteLayer.appendChild(node);
+        entry = { node, art, type: tower.type };
+        towerSpriteNodes.set(id, entry);
+      } else if (entry.type !== tower.type) {
+        const filename = TOWER_SPRITE_FILES[tower.type];
+        if (filename) entry.art.src = 'assets/towers/' + filename + '?v=4';
+        entry.type = tower.type;
+      }
+
+      const scale = towerSpriteCssScale;
+      const cssSize = 84 * scale;
+      entry.node.style.left = `${towerSpriteOffsetX + tower.x * scale}px`;
+      entry.node.style.top = `${towerSpriteOffsetY + tower.y * scale}px`;
+      entry.node.style.width = `${cssSize}px`;
+      entry.node.style.height = `${cssSize}px`;
+      entry.node.style.zIndex = String(10 + drawOrder);
+
+      // Weapon barrels in the SVGs point toward the top of the sprite. Jedi and Uplink
+      // have their own hand-held / radial orientations and use different aim offsets.
+      const angle = Number.isFinite(tower.angle) ? tower.angle : 0;
+      const spriteAngle = tower.type === 'uplink' ? 0
+        : tower.type === 'jedi' ? angle
+        : angle + Math.PI / 2;
+      entry.art.style.transform = `rotate(${spriteAngle}rad)`;
+    }
+
+    function finishTowerSpriteFrame() {
+      for (const [id, entry] of towerSpriteNodes) {
+        if (!activeTowerSpriteIds.has(id)) {
+          entry.node.remove();
+          towerSpriteNodes.delete(id);
         }
       }
     }
@@ -4359,143 +4465,21 @@
       ctx.restore();
     }
 
-    function drawTower(tower) {
+    function drawTower(tower, drawOrder = 0) {
       const def = TOWER_DEFS[tower.type];
-      const baseSprite = getTowerBaseSprite();
-      ctx.drawImage(baseSprite, tower.x - 32, tower.y - 32, 64, 64);
+      if (!def) return;
 
-      // Tier ring indicator
+      // Keep the tower identity / tier ring on the canvas; the actual tower art
+      // is the live animated SVG rendered in the transparent DOM sprite layer.
       ctx.save();
       ctx.strokeStyle = tower.tier === 2 ? '#fcd34d' : def.color;
       ctx.lineWidth = 2 + tower.tier * 0.7;
       ctx.beginPath();
-      ctx.arc(tower.x, tower.y, 24, 0, Math.PI * 2);
+      ctx.arc(tower.x, tower.y, 26, 0, Math.PI * 2);
       ctx.stroke();
-      if (tower.type === 'jedi') {
-        ctx.fillStyle = '#064e3b';
-        ctx.beginPath();
-        ctx.arc(tower.x, tower.y, 14, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#fde68a';
-        ctx.beginPath();
-        ctx.arc(tower.x, tower.y, 7, 0, Math.PI * 2);
-        ctx.fill();
-
-        const swingOffset = tower.saberSwingTimer > 0
-          ? Math.sin((1 - tower.saberSwingTimer / 0.24) * Math.PI) * 2.4
-          : Math.sin(state.animTime * 2.5) * 0.2;
-        const bladeAngle = tower.angle + swingOffset - 0.8;
-        const bladeLen = tower.tier === 2 ? 34 : 28;
-
-        const glow = getGlowSprite('#4ade80', 22);
-        const tipX = tower.x + Math.cos(bladeAngle) * bladeLen;
-        const tipY = tower.y + Math.sin(bladeAngle) * bladeLen;
-        ctx.drawImage(glow, tipX - 22, tipY - 22, 44, 44);
-
-        ctx.strokeStyle = '#86efac';
-        ctx.lineWidth = 4;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(tower.x, tower.y);
-        ctx.lineTo(tipX, tipY);
-        ctx.stroke();
-
-        if (tower.tier === 2) {
-          const backX = tower.x - Math.cos(bladeAngle) * bladeLen;
-          const backY = tower.y - Math.sin(bladeAngle) * bladeLen;
-          ctx.beginPath();
-          ctx.moveTo(tower.x, tower.y);
-          ctx.lineTo(backX, backY);
-          ctx.stroke();
-        }
-      } else if (tower.type === 'uplink') {
-        const pulse = (state.animTime * 0.85) % 1;
-        ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - pulse) * 0.55})`;
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.arc(tower.x, tower.y, 12 + pulse * 18, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.translate(tower.x, tower.y);
-        ctx.rotate(state.animTime * 1.1);
-
-        ctx.fillStyle = '#0c4a6e';
-        ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = 1.6;
-        for (let k = 0; k < 4; k++) {
-          ctx.rotate(Math.PI / 2);
-          ctx.beginPath();
-          ctx.roundRect(6, -3.5, 11, 7, 2);
-          ctx.fill();
-          ctx.stroke();
-        }
-
-        const coreGlow = getGlowSprite('#38bdf8', 15);
-        ctx.drawImage(coreGlow, -15, -15, 30, 30);
-        ctx.fillStyle = '#e0f2fe';
-        ctx.beginPath();
-        ctx.arc(0, 0, 6.5, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        ctx.translate(tower.x, tower.y);
-        ctx.rotate(tower.angle);
-        const kick = tower.recoil * 5;
-
-        ctx.fillStyle = '#334155';
-        ctx.fillRect(-10 - kick, -11, 22, 22);
-
-        ctx.fillStyle = def.color;
-        if (tower.type === 'blaster') {
-          ctx.fillRect(6 - kick, -6, 20, 4);
-          ctx.fillRect(6 - kick, 2, 20, 4);
-        } else if (tower.type === 'ion') {
-          ctx.fillRect(4 - kick, -5, 22, 10);
-          const tipGlow = getGlowSprite('#22d3ee', 12);
-          ctx.drawImage(tipGlow, 18 - kick, -12, 24, 24);
-        } else if (tower.type === 'proton') {
-          ctx.fillRect(2 - kick, -9, 20, 18);
-          ctx.fillStyle = '#fef08a';
-          ctx.beginPath();
-          ctx.arc(20 - kick, -4, 3, 0, Math.PI * 2);
-          ctx.arc(20 - kick, 4, 3, 0, Math.PI * 2);
-          ctx.fill();
-        } else if (tower.type === 'marksman') {
-          ctx.fillStyle = '#3b0764';
-          ctx.beginPath();
-          ctx.arc(-2, 0, 13, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#a855f7';
-          ctx.fillRect(4 - kick, -3.5, 27, 7);
-          ctx.fillStyle = '#f3e8ff';
-          ctx.fillRect(8 - kick, -1.2, 24, 2.4);
-          const opticGlow = getGlowSprite('#c084fc', 11);
-          ctx.drawImage(opticGlow, 22 - kick, -11, 22, 22);
-        } else if (tower.type === 'mortar') {
-          ctx.fillStyle = '#431407';
-          ctx.beginPath();
-          ctx.roundRect(-12, -13, 24, 26, 5);
-          ctx.fill();
-          ctx.fillStyle = '#f97316';
-          ctx.fillRect(-2 - kick, -8.5, 22, 17);
-          ctx.fillStyle = '#fed7aa';
-          ctx.fillRect(14 - kick, -8.5, 4, 17);
-          ctx.fillStyle = '#0f172a';
-          ctx.beginPath();
-          ctx.arc(20 - kick, 0, 5.5, 0, Math.PI * 2);
-          ctx.fill();
-        } else if (tower.type === 'rotary') {
-          ctx.fillStyle = '#831843';
-          ctx.fillRect(-12, -12, 18, 24);
-          const spinOffset = Math.sin(tower.barrelSpin) * 2.5;
-          ctx.fillStyle = '#ec4899';
-          ctx.fillRect(4 - kick, -7 + spinOffset * 0.4, 21, 3.2);
-          ctx.fillRect(4 - kick, -1.6 - spinOffset * 0.4, 22, 3.2);
-          ctx.fillRect(4 - kick, 3.8 + spinOffset * 0.4, 21, 3.2);
-          ctx.fillStyle = '#fbcfe8';
-          ctx.fillRect(15 - kick, -8, 3.5, 16);
-        }
-      }
       ctx.restore();
+
+      syncTowerSpriteNode(tower, drawOrder);
     }
 
     function drawEnemy(e, drawOrder = 0) {
@@ -4797,10 +4781,14 @@
         ctx.restore();
       }
 
-      // 7. Towers
-      for (let i = 0; i < state.towers.length; i++) {
-        drawTower(state.towers[i]);
+      // 7. Towers. Animated SVG art replaces the previous canvas-drawn tower bodies.
+      beginTowerSpriteFrame(frameShakeX, frameShakeY);
+      const towerDrawOrder = state.towers.map((tower, index) => ({ tower, index }))
+        .sort((a, b) => a.tower.y - b.tower.y);
+      for (let i = 0; i < towerDrawOrder.length; i++) {
+        drawTower(towerDrawOrder[i].tower, i);
       }
+      finishTowerSpriteFrame();
 
       // 8. Y-Sorted Enemies. Animated art is rendered as live SVG images above the canvas.
       state.enemies.sort((a, b) => a.y - b.y);
