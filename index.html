@@ -351,6 +351,18 @@
       grid-template-columns: 38px minmax(0, 1fr) 38px;
     }
 
+    .command-workspace.left-auto-hidden {
+      grid-template-columns: 0 minmax(0, 1fr) 292px;
+    }
+
+    .command-workspace.left-auto-hidden.right-collapsed {
+      grid-template-columns: 0 minmax(0, 1fr) 38px;
+    }
+
+    .command-workspace.left-auto-hidden #leftIntelColumn {
+      display: none;
+    }
+
     .side-column {
       display: flex;
       flex-direction: column;
@@ -1261,6 +1273,12 @@
       }
       .command-workspace.left-collapsed.right-collapsed {
         grid-template-columns: 36px minmax(0, 1fr) 36px;
+      }
+      .command-workspace.left-auto-hidden {
+        grid-template-columns: 0 minmax(0, 1fr) 248px;
+      }
+      .command-workspace.left-auto-hidden.right-collapsed {
+        grid-template-columns: 0 minmax(0, 1fr) 36px;
       }
       .map-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2212,7 +2230,8 @@
         name: 'AT-AT Walker',
         unitClass: 'Heavy Siege Walker',
         description: 'Massive four-legged Imperial siege walker with immense hull durability.',
-        armorInfo: 'Siege Armor (2.1x Ion)',
+        armorInfo: 'Fortified Boss Armor (15% standard damage; Explosive/Special bypass)',
+        armorClass: 'fortified-boss', armorMultiplier: 0.15,
         specialInfo: 'Heavy Unit: 5 Shield Breach Damage',
         hp: 1850, speed: 32, reward: 60, radius: 29,
         color: '#e2e8f0', accent: '#ef4444',
@@ -2222,7 +2241,8 @@
         name: 'MTT Transport',
         unitClass: 'Massive Armored Carrier',
         description: 'Enormous armored troop carrier that advances slowly and can withstand a large amount of damage.',
-        armorInfo: 'Heavy Carrier Plating (2.1x Ion)',
+        armorInfo: 'Fortified Boss Armor (15% standard damage; Explosive/Special bypass)',
+        armorClass: 'fortified-boss', armorMultiplier: 0.15,
         specialInfo: 'Massive Unit: 5 Shield Breach Damage',
         hp: 2600, speed: 26, reward: 78, radius: 32,
         color: '#b45309', accent: '#fbbf24',
@@ -2242,7 +2262,8 @@
         name: 'Rancor',
         unitClass: 'Apex Beast',
         description: 'Enormous creature with a powerful frame and a slow, relentless advance.',
-        armorInfo: 'Dense Natural Armor',
+        armorInfo: 'Fortified Boss Armor (15% standard damage; Explosive/Special bypass)',
+        armorClass: 'fortified-boss', armorMultiplier: 0.15,
         specialInfo: 'Boss: 5 Shield Breach Damage',
         hp: 2500, speed: 46, reward: 100, radius: 28,
         color: '#78350f', accent: '#f97316',
@@ -2252,7 +2273,8 @@
         name: 'Interdictor Cruiser',
         unitClass: 'Interdiction Capital Ship',
         description: 'Large Imperial cruiser with a reinforced hull and a steady approach toward the shield perimeter.',
-        armorInfo: 'Capital Ship Durasteel (2.1x Ion)',
+        armorInfo: 'Fortified Boss Armor (15% standard damage; Explosive/Special bypass)',
+        armorClass: 'fortified-boss', armorMultiplier: 0.15,
         specialInfo: 'Boss: 5 Shield Breach Damage',
         hp: 3400, speed: 31, reward: 128, radius: 30,
         color: '#64748b', accent: '#38bdf8',
@@ -2262,7 +2284,8 @@
         name: 'Krayt Dragon',
         unitClass: 'Desert Apex Predator',
         description: 'Colossal desert predator with immense durability and a long, winding silhouette.',
-        armorInfo: 'Dense Natural Armor',
+        armorInfo: 'Fortified Boss Armor (15% standard damage; Explosive/Special bypass)',
+        armorClass: 'fortified-boss', armorMultiplier: 0.15,
         specialInfo: 'Boss: 5 Shield Breach Damage',
         hp: 4300, speed: 38, reward: 164, radius: 31,
         color: '#a16207', accent: '#f97316',
@@ -2722,7 +2745,7 @@
       autoPausedByVisibility: false,
       speedMult: 1,
 
-      selectedTowerType: 'blaster',
+      selectedTowerType: null,
       armoryCategory: 'ALL',
       hoverCell: null,
       touchPreviewCell: null,
@@ -2743,6 +2766,39 @@
       shakeIntensity: 0,
       animTime: 0
     };
+
+    function setInspectorPanelVisible(visible) {
+      const workspace = document.getElementById('commandWorkspace');
+      const leftPanel = document.getElementById('leftIntelColumn');
+      const backdrop = document.getElementById('drawerBackdrop');
+      const rightPanel = document.getElementById('rightArmoryColumn');
+      const intelButton = document.getElementById('btnMobileIntel');
+      if (!workspace || !leftPanel) return;
+
+      workspace.classList.toggle('left-auto-hidden', !visible);
+      if (visible) {
+        leftPanel.classList.remove('panel-collapsed');
+        workspace.classList.remove('left-collapsed');
+        const collapseButton = document.getElementById('btnCollapseLeft');
+        if (collapseButton) collapseButton.innerHTML = '&laquo;';
+      }
+
+      const isMobile = window.innerWidth <= 820;
+      if (isMobile) {
+        leftPanel.classList.toggle('drawer-open', visible);
+        if (intelButton) {
+          intelButton.classList.toggle('is-active', visible);
+          intelButton.disabled = !(state.selectedTowerType || state.inspectedTower || state.inspectedEnemy);
+        }
+        if (backdrop) {
+          const rightOpen = !!(rightPanel && rightPanel.classList.contains('drawer-open'));
+          backdrop.classList.toggle('hidden', !(visible || rightOpen));
+        }
+      } else {
+        leftPanel.classList.remove('drawer-open');
+        if (backdrop) backdrop.classList.add('hidden');
+      }
+    }
 
     function updateSaveMenuControls() {
       const continueBtn = document.getElementById('btnContinueSaved');
@@ -2902,7 +2958,7 @@
       state.paused = false;
       state.autoPausedByVisibility = false;
       state.speedMult = 1;
-      state.selectedTowerType = 'blaster';
+      state.selectedTowerType = null;
       state.hoverCell = null;
       state.touchPreviewCell = null;
       state.inspectedTower = null;
@@ -2984,7 +3040,6 @@
       document.getElementById('hudMapName').textContent = `Sector: ${map.name}`;
       clearUnitInspection();
       renderArmoryCards();
-      selectTowerCard('blaster');
       updateHUD(true);
       showBanner(`${map.name.toUpperCase()} — ENDLESS DEFENSE`);
     }
@@ -3335,6 +3390,11 @@
         totalInvested: def.cost
       };
       state.towers.push(tower);
+      state.selectedTowerType = null;
+      const dockCards = document.querySelectorAll('#towerDock .tower-card');
+      for (let i = 0; i < dockCards.length; i++) {
+        dockCards[i].classList.remove('selected');
+      }
 
       spawnParticles(tower.x, tower.y, def.color, 14, 120);
       spawnShockwave(tower.x, tower.y, 48, def.color, 0.35);
@@ -3532,7 +3592,15 @@
 
     function damageEnemy(e, amount, sourceTower) {
       if (e.dead || e.hp <= 0) return;
-      e.hp -= amount;
+      const enemyDef = ENEMY_DEFS[e.type];
+      const attackingTowerDef = sourceTower ? TOWER_DEFS[sourceTower.type] : null;
+      const bypassesBossArmor = attackingTowerDef &&
+        (attackingTowerDef.category === 'Explosive' || attackingTowerDef.category === 'Special');
+      const armorMultiplier = enemyDef && enemyDef.armorClass === 'fortified-boss' && !bypassesBossArmor
+        ? enemyDef.armorMultiplier
+        : 1;
+      const appliedDamage = Math.max(1, Math.round(amount * armorMultiplier));
+      e.hp -= appliedDamage;
       if (e.hp <= 0) {
         e.hp = 0;
         e.dead = true;
@@ -4829,12 +4897,16 @@
     }
 
     function clearUnitInspection() {
+      state.selectedTowerType = null;
       state.inspectedTower = null;
       state.inspectedEnemy = null;
       state.touchPreviewCell = null;
+      const cards = document.querySelectorAll('#towerDock .tower-card');
+      for (let i = 0; i < cards.length; i++) cards[i].classList.remove('selected');
       document.getElementById('unitEmptyState').classList.remove('hidden');
       document.getElementById('towerInspector').classList.add('hidden');
       document.getElementById('enemyInspector').classList.add('hidden');
+      setInspectorPanelVisible(false);
     }
 
     function openUnplacedTowerPreview(type) {
@@ -4842,6 +4914,7 @@
       if (!def) return;
       state.inspectedTower = null;
       state.inspectedEnemy = null;
+      setInspectorPanelVisible(true);
 
       document.getElementById('unitEmptyState').classList.add('hidden');
       document.getElementById('enemyInspector').classList.add('hidden');
@@ -4885,9 +4958,11 @@
 
     function openTowerInspector(tower) {
       if (!tower) return;
+      state.selectedTowerType = null;
       state.inspectedTower = tower;
       state.inspectedEnemy = null;
       state.touchPreviewCell = null;
+      setInspectorPanelVisible(true);
 
       const cards = document.querySelectorAll('#towerDock .tower-card');
       for (let i = 0; i < cards.length; i++) {
@@ -5000,9 +5075,11 @@
 
     function openEnemyInspector(enemy) {
       if (!enemy) return;
+      state.selectedTowerType = null;
       state.inspectedEnemy = enemy;
       state.inspectedTower = null;
       state.touchPreviewCell = null;
+      setInspectorPanelVisible(true);
 
       const cards = document.querySelectorAll('#towerDock .tower-card');
       for (let i = 0; i < cards.length; i++) {
@@ -5287,12 +5364,21 @@
       }
 
       const cell = getGridCellFromClient(clientX, clientY);
-      if (!cell) return;
+      if (!cell) {
+        if (!state.selectedTowerType) clearUnitInspection();
+        return;
+      }
 
       // Priority 2: Existing placed tower inspection
       const existingTower = state.towers.find(t => t.c === cell.c && t.r === cell.r);
       if (existingTower) {
         openTowerInspector(existingTower);
+        return;
+      }
+
+      // Empty map clicks with no armed turret dismiss the left inspector.
+      if (!state.selectedTowerType) {
+        clearUnitInspection();
         return;
       }
 
@@ -5356,6 +5442,7 @@
       if (type) {
         selectTowerCard(type);
         closeMobileDrawers();
+        setInspectorPanelVisible(true);
       }
     });
 
@@ -5473,6 +5560,7 @@
     }
 
     document.getElementById('btnMobileIntel').addEventListener('click', () => {
+      if (!state.selectedTowerType && !state.inspectedTower && !state.inspectedEnemy) return;
       const willOpen = !leftColEl.classList.contains('drawer-open');
       closeMobileDrawers();
       if (willOpen) {
@@ -5523,7 +5611,10 @@
       }
     });
 
-    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      setInspectorPanelVisible(!!(state.selectedTowerType || state.inspectedTower || state.inspectedEnemy));
+    });
 
     // =========================================================================
     // 11. MAIN ANIMATION LOOP & BOOTSTRAP
