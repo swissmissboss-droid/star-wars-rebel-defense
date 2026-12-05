@@ -1393,7 +1393,7 @@
 
         <div class="stat-pill">
           <span class="stat-label">Credits</span>
-          <span id="hudCredits" class="font-display stat-val text-amber tabular-nums">350</span>
+          <span id="hudCredits" class="font-display stat-val text-amber tabular-nums">100</span>
         </div>
 
         <div class="stat-pill" title="Highest Endless Wave Reached">
@@ -1548,7 +1548,7 @@
               </div>
               <div class="unit-stat-cell">
                 <div class="insp-stat-label">Bounty Reward</div>
-                <div id="enemyInspReward" class="insp-stat-val text-amber tabular-nums">+12 ₹</div>
+                <div id="enemyInspReward" class="insp-stat-val text-amber tabular-nums">+5 ₹</div>
               </div>
               <div class="unit-stat-cell unit-stat-cell--wide">
                 <span class="insp-stat-label">Armor Profile</span>
@@ -1976,10 +1976,10 @@
       linearHpSlope: 0.22,
       quadraticHpSlope: 0.0045,
       // Economy scaling caps
-      baseClearBonus: 25,
-      linearClearBonus: 4.5,
-      sqrtClearBonus: 8,
-      maxClearBonus: 450
+      baseClearBonus: 10,
+      linearClearBonus: 1.8,
+      sqrtClearBonus: 3,
+      maxClearBonus: 120
     };
 
     function loadBestWaveRecord() {
@@ -2164,7 +2164,7 @@
         description: 'Standard Imperial patrol droid that advances in coordinated groups toward the Rebel Shield Generator.',
         armorInfo: 'Light Droid Chassis (1.0x)',
         specialInfo: 'Standard Advance',
-        hp: 75, speed: 78, reward: 12, radius: 13,
+        hp: 75, speed: 78, reward: 5, radius: 13,
         color: '#475569', accent: '#ef4444',
         isMech: true, isBoss: false
       },
@@ -2174,7 +2174,7 @@
         description: 'Lightly armored scout trooper that moves quickly through the sector and pressures gaps in the defense.',
         armorInfo: 'Light Plastoid Armor (1.0x)',
         specialInfo: 'High Velocity Advance',
-        hp: 62, speed: 145, reward: 15, radius: 14,
+        hp: 62, speed: 145, reward: 6, radius: 14,
         color: '#e2e8f0', accent: '#0f172a',
         isMech: false, isBoss: false
       },
@@ -2184,7 +2184,7 @@
         description: 'Heavily plated destroyer droid with a compact defensive chassis and a deliberate advance.',
         armorInfo: 'Heavy Droid Plating (2.1x Ion)',
         specialInfo: 'Armored Chassis',
-        hp: 195, speed: 64, reward: 22, radius: 16,
+        hp: 195, speed: 64, reward: 9, radius: 16,
         color: '#64748b', accent: '#ef4444',
         isMech: true, isBoss: false
       },
@@ -2194,7 +2194,7 @@
         description: 'Elite black-armored Imperial operative with stronger defenses than standard infantry.',
         armorInfo: 'Reinforced Composite Armor',
         specialInfo: 'Elite Advance',
-        hp: 285, speed: 82, reward: 34, radius: 18,
+        hp: 285, speed: 82, reward: 14, radius: 18,
         color: '#111827', accent: '#10b981',
         isMech: false, isBoss: false
       },
@@ -2204,7 +2204,7 @@
         description: 'Two-legged armored walker built to absorb sustained damage while steadily advancing on the objective.',
         armorInfo: 'Walker Durasteel (2.1x Ion)',
         specialInfo: 'Heavy Strider',
-        hp: 460, speed: 52, reward: 45, radius: 21,
+        hp: 460, speed: 52, reward: 18, radius: 21,
         color: '#94a3b8', accent: '#38bdf8',
         isMech: true, isBoss: false
       },
@@ -2214,7 +2214,7 @@
         description: 'Massive four-legged Imperial siege walker with immense hull durability.',
         armorInfo: 'Siege Armor (2.1x Ion)',
         specialInfo: 'Heavy Unit: 5 Shield Breach Damage',
-        hp: 1850, speed: 32, reward: 150, radius: 29,
+        hp: 1850, speed: 32, reward: 60, radius: 29,
         color: '#e2e8f0', accent: '#ef4444',
         isMech: true, isBoss: true
       },
@@ -2224,7 +2224,7 @@
         description: 'Enormous armored troop carrier that advances slowly and can withstand a large amount of damage.',
         armorInfo: 'Heavy Carrier Plating (2.1x Ion)',
         specialInfo: 'Massive Unit: 5 Shield Breach Damage',
-        hp: 2600, speed: 26, reward: 195, radius: 32,
+        hp: 2600, speed: 26, reward: 78, radius: 32,
         color: '#b45309', accent: '#fbbf24',
         isMech: true, isBoss: true
       },
@@ -2234,7 +2234,7 @@
         description: 'Fast, stealth-class Imperial craft that can cross the battlefield before slower formations.',
         armorInfo: 'Light Starfighter Hull (2.1x Ion)',
         specialInfo: 'Stealth-Class High Velocity',
-        hp: 210, speed: 154, reward: 38, radius: 16,
+        hp: 210, speed: 154, reward: 15, radius: 16,
         color: '#334155', accent: '#38bdf8',
         isMech: true, isBoss: false
       },
@@ -2244,7 +2244,7 @@
         description: 'Enormous creature with a powerful frame and a slow, relentless advance.',
         armorInfo: 'Dense Natural Armor',
         specialInfo: 'Boss: 5 Shield Breach Damage',
-        hp: 2500, speed: 46, reward: 250, radius: 28,
+        hp: 2500, speed: 46, reward: 100, radius: 28,
         color: '#78350f', accent: '#f97316',
         isMech: false, isBoss: true
       },
@@ -2254,7 +2254,7 @@
         description: 'Large Imperial cruiser with a reinforced hull and a steady approach toward the shield perimeter.',
         armorInfo: 'Capital Ship Durasteel (2.1x Ion)',
         specialInfo: 'Boss: 5 Shield Breach Damage',
-        hp: 3400, speed: 31, reward: 320, radius: 30,
+        hp: 3400, speed: 31, reward: 128, radius: 30,
         color: '#64748b', accent: '#38bdf8',
         isMech: true, isBoss: true
       },
@@ -2264,7 +2264,7 @@
         description: 'Colossal desert predator with immense durability and a long, winding silhouette.',
         armorInfo: 'Dense Natural Armor',
         specialInfo: 'Boss: 5 Shield Breach Damage',
-        hp: 4300, speed: 38, reward: 410, radius: 31,
+        hp: 4300, speed: 38, reward: 164, radius: 31,
         color: '#a16207', accent: '#f97316',
         isMech: false, isBoss: true
       }
@@ -2703,7 +2703,7 @@
       terrainCanvas: null,
 
       lives: 20,
-      credits: 350,
+      credits: 100,
       wave: 0,
       bestWave: loadBestWaveRecord(),
       newRecordReached: false,
@@ -2763,7 +2763,7 @@
           return copy;
         });
         const save = {
-          version: 1,
+          version: 2,
           mapIndex: state.mapIndex,
           lives: state.lives,
           credits: state.credits,
@@ -2797,14 +2797,18 @@
       } catch (e) {
         save = null;
       }
-      if (!save || save.version !== 1 || !MAPS[save.mapIndex]) {
+      if (!save || ![1, 2].includes(save.version) || !MAPS[save.mapIndex]) {
         updateSaveMenuControls();
         return false;
       }
 
       loadMap(save.mapIndex);
       state.lives = Math.max(0, Number(save.lives) || 0);
-      state.credits = Math.max(0, Number(save.credits) || 0);
+      const savedCredits = Math.max(0, Number(save.credits) || 0);
+      // Convert legacy balances from the old 350-credit start and inflated payouts.
+      state.credits = save.version === 1
+        ? Math.max(0, Math.round(100 + (savedCredits - 350) * 0.4))
+        : savedCredits;
       state.wave = Math.max(0, Number(save.wave) || 0);
       state.bestWave = Math.max(state.bestWave, Number(save.bestWave) || 0);
       state.waveActive = !!save.waveActive;
@@ -2852,6 +2856,7 @@
       document.getElementById('endModal').classList.add('hidden');
       updateHUD(true);
       resizeCanvas();
+      saveGameProgress();
       showBanner('SAVE RESTORED — DEFENSE PAUSED');
       return true;
     }
@@ -2880,7 +2885,7 @@
       state.currentMap = map;
 
       state.lives = 20;
-      state.credits = 350;
+      state.credits = 100;
       state.wave = 0;
       state.newRecordReached = false;
       state.waveActive = false;
