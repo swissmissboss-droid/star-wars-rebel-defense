@@ -4248,17 +4248,34 @@
 
     function drawEnemy(e) {
       ctx.save();
-      ctx.fillStyle = 'rgba(2, 6, 23, 0.42)';
+
+      // Ground shadow and boss/slow status effects.
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.48)';
       ctx.beginPath();
-      ctx.ellipse(e.x + 2, e.y + e.radius * 0.75, e.radius * 0.9, e.radius * 0.48, 0, 0, Math.PI * 2);
+      ctx.ellipse(e.x + 2, e.y + e.radius * 0.72, e.radius * 1.12, e.radius * 0.48, 0, 0, Math.PI * 2);
       ctx.fill();
 
+      if (e.isBoss) {
+        const bossPulse = 0.5 + Math.sin(state.animTime * 4) * 0.12;
+        ctx.strokeStyle = e.type === 'sith'
+          ? 'rgba(248, 55, 75, ' + bossPulse + ')'
+          : 'rgba(251, 191, 36, ' + bossPulse + ')';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.radius + 7 + Math.sin(state.animTime * 3) * 1.5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
       if (e.slowTimer > 0) {
-        ctx.strokeStyle = 'rgba(34, 211, 238, 0.75)';
+        ctx.strokeStyle = 'rgba(34, 211, 238, 0.82)';
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.arc(e.x, e.y, e.radius + 5, 0, Math.PI * 2);
         ctx.stroke();
+        ctx.fillStyle = 'rgba(34, 211, 238, 0.12)';
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.radius + 3, 0, Math.PI * 2);
+        ctx.fill();
       }
 
       if (state.inspectedEnemy === e) {
@@ -4266,112 +4283,373 @@
         ctx.lineWidth = 2.4;
         ctx.setLineDash([5, 4]);
         ctx.beginPath();
-        ctx.arc(e.x, e.y, e.radius + 9, 0, Math.PI * 2);
+        ctx.arc(e.x, e.y, e.radius + 10, 0, Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash([]);
       }
 
       ctx.translate(e.x, e.y);
       ctx.rotate(e.angle);
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
 
-      const stride = Math.sin(e.walkPhase) * 4;
+      const stride = Math.sin(e.walkPhase) * 3.2;
+      const pulse = 0.78 + Math.sin(state.animTime * 6 + e.x * 0.02) * 0.12;
+
+      function metalPlate(x, y, w, h, radius, top, bottom, edge) {
+        const grad = ctx.createLinearGradient(x, y, x, y + h);
+        grad.addColorStop(0, top);
+        grad.addColorStop(1, bottom);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, radius);
+        ctx.fill();
+        if (edge) {
+          ctx.strokeStyle = edge;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+
+      function rivet(x, y, color) {
+        ctx.fillStyle = color || '#cbd5e1';
+        ctx.beginPath();
+        ctx.arc(x, y, 1.15, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function glowDot(x, y, radius, color) {
+        ctx.save();
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 8;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
 
       if (e.type === 'trooper') {
-        ctx.fillStyle = '#e2e8f0';
-        ctx.fillRect(-5 + stride, -9, 6, 4);
-        ctx.fillRect(-5 - stride, 5, 6, 4);
+        // Armored infantry: articulated boots, chest armor, helmet and blaster.
+        metalPlate(-8, 7 + stride, 6, 11, 2, '#dbe4ee', '#64748b', '#475569');
+        metalPlate(2, 7 - stride, 6, 11, 2, '#f8fafc', '#64748b', '#475569');
+        metalPlate(-10, 15 + stride, 9, 4, 1.5, '#334155', '#0f172a', '#020617');
+        metalPlate(1, 15 - stride, 9, 4, 1.5, '#334155', '#0f172a', '#020617');
+
+        metalPlate(-13, -8, 10, 15, 3, '#f8fafc', '#94a3b8', '#475569');
+        metalPlate(-5, -9, 14, 19, 4, '#ffffff', '#cbd5e1', '#64748b');
+        metalPlate(-12, -4, 5, 8, 2, '#cbd5e1', '#64748b', '#475569');
+        metalPlate(6, -5, 6, 10, 2, '#f8fafc', '#94a3b8', '#64748b');
+
+        // Backpack and shoulder armor.
+        metalPlate(-17, -7, 7, 13, 2, '#cbd5e1', '#64748b', '#475569');
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(-15, -4, 3, 7);
+        ctx.beginPath();
+        ctx.arc(-6, -10, 6.5, 0, Math.PI * 2);
         ctx.fillStyle = '#f8fafc';
-        ctx.beginPath();
-        ctx.arc(0, 0, 11, 0, Math.PI * 2);
         ctx.fill();
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        // Helmet visor and face grille.
+        metalPlate(-2, -13, 13, 8, 3, '#f8fafc', '#94a3b8', '#475569');
         ctx.fillStyle = '#0f172a';
-        ctx.fillRect(4, -5, 4, 10);
-      } else if (e.type === 'scout') {
-        ctx.fillStyle = '#94a3b8';
         ctx.beginPath();
-        ctx.moveTo(18, 0);
-        ctx.lineTo(-14, -7);
-        ctx.lineTo(-10, 0);
-        ctx.lineTo(-14, 7);
-        ctx.closePath();
+        ctx.roundRect(5, -11, 7, 4, 1.5);
         ctx.fill();
-        ctx.fillStyle = '#f97316';
-        ctx.fillRect(-4, -3, 10, 6);
-      } else if (e.type === 'droid') {
-        ctx.fillStyle = '#475569';
-        ctx.fillRect(-6 + stride, -11, 7, 5);
-        ctx.fillRect(-6 - stride, 6, 7, 5);
+        ctx.fillStyle = '#111827';
+        ctx.fillRect(4, -5, 7, 2);
+        ctx.fillRect(6, -2, 4, 1.5);
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(-2, -15, 7, 1.5);
+
+        // Blaster aimed along the direction of travel.
+        metalPlate(6, 2, 14, 4, 1.2, '#475569', '#111827', '#020617');
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(15, 1, 7, 2);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(20, 1, 2, 2);
+        rivet(-8, -5, '#64748b');
+        rivet(1, 4, '#64748b');
+      } else if (e.type === 'scout') {
+        // Sleek repulsor speeder with a visible pilot, twin engines and ion glow.
+        ctx.save();
+        ctx.shadowColor = 'rgba(56, 189, 248, 0.7)';
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = 'rgba(56, 189, 248, ' + pulse + ')';
+        ctx.beginPath();
+        ctx.ellipse(-12, 0, 8, 3.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        metalPlate(-18, -8, 13, 6, 2, '#f97316', '#7c2d12', '#431407');
+        metalPlate(-18, 2, 13, 6, 2, '#f97316', '#7c2d12', '#431407');
         ctx.fillStyle = '#64748b';
         ctx.beginPath();
-        ctx.roundRect(-11, -12, 22, 24, 6);
+        ctx.moveTo(-15, -8);
+        ctx.lineTo(13, -7);
+        ctx.lineTo(24, 0);
+        ctx.lineTo(13, 7);
+        ctx.lineTo(-15, 8);
+        ctx.lineTo(-7, 0);
+        ctx.closePath();
+        const speederGrad = ctx.createLinearGradient(-14, -9, 17, 9);
+        speederGrad.addColorStop(0, '#e2e8f0');
+        speederGrad.addColorStop(0.48, '#64748b');
+        speederGrad.addColorStop(1, '#cbd5e1');
+        ctx.fillStyle = speederGrad;
         ctx.fill();
-        ctx.fillStyle = '#ef4444';
-        ctx.fillRect(6, -3, 4, 6);
-      } else if (e.type === 'atst') {
-        ctx.strokeStyle = '#64748b';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(-2, -10);
-        ctx.lineTo(-8 + stride * 1.4, -16);
-        ctx.moveTo(-2, 10);
-        ctx.lineTo(-8 - stride * 1.4, 16);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.4;
         ctx.stroke();
 
+        metalPlate(-7, -4, 17, 8, 3, '#475569', '#0f172a', '#94a3b8');
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath();
+        ctx.moveTo(8, -3);
+        ctx.lineTo(20, 0);
+        ctx.lineTo(8, 3);
+        ctx.closePath();
+        ctx.fill();
+        metalPlate(-10 + stride * 0.25, -12, 9, 10, 4, '#cbd5e1', '#475569', '#1e293b');
+        ctx.fillStyle = '#111827';
+        ctx.beginPath();
+        ctx.arc(-5 + stride * 0.25, -11, 4.5, Math.PI, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(-2, -6, 7, 2);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(-17, -6, 4, 2);
+        ctx.fillRect(-17, 4, 4, 2);
+        rivet(-12, -2, '#f8fafc');
+        rivet(5, 5, '#f8fafc');
+      } else if (e.type === 'droid') {
+        // Heavy B2 frame with exposed joints, reinforced shoulders and red optics.
+        metalPlate(-10, 5 + stride, 7, 12, 2, '#64748b', '#1e293b', '#020617');
+        metalPlate(2, 5 - stride, 7, 12, 2, '#64748b', '#1e293b', '#020617');
+        metalPlate(-12, 15 + stride, 10, 4, 1.5, '#334155', '#020617', '#020617');
+        metalPlate(1, 15 - stride, 10, 4, 1.5, '#334155', '#020617', '#020617');
         ctx.fillStyle = '#94a3b8';
         ctx.beginPath();
-        ctx.roundRect(-13, -13, 26, 26, 5);
+        ctx.arc(-8, 1, 4, 0, Math.PI * 2);
+        ctx.arc(9, 1, 4, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(6, -7, 4, 5);
-        ctx.fillRect(6, 2, 4, 5);
-      } else if (e.type === 'atat') {
+        metalPlate(-14, -8, 28, 19, 5, '#94a3b8', '#334155', '#0f172a');
+        metalPlate(-8, -13, 18, 8, 3, '#64748b', '#1e293b', '#020617');
+        metalPlate(-4, -5, 12, 10, 2, '#475569', '#0f172a', '#020617');
         ctx.fillStyle = '#cbd5e1';
-        ctx.beginPath();
-        ctx.roundRect(-24, -16, 48, 32, 6);
-        ctx.fill();
-        ctx.strokeStyle = '#475569';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        ctx.fillStyle = '#e2e8f0';
-        ctx.fillRect(20, -10, 14, 20);
+        ctx.fillRect(-2, -3, 7, 1.5);
+        ctx.fillRect(-2, 1, 7, 1.5);
         ctx.fillStyle = '#ef4444';
-        ctx.fillRect(31, -6, 3, 12);
-      } else if (e.type === 'sith') {
-        ctx.fillStyle = '#090d16';
+        ctx.fillRect(7, -10, 5, 3);
+        ctx.fillStyle = '#fca5a5';
+        ctx.fillRect(9, -9, 2, 1);
+        metalPlate(11, -3, 8, 5, 2, '#64748b', '#1e293b', '#020617');
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(17, -2, 3, 3);
+        rivet(-11, -5);
+        rivet(10, 6, '#cbd5e1');
+        rivet(-8, 7, '#cbd5e1');
+      } else if (e.type === 'atst') {
+        // Scout walker: armored cockpit, twin chin cannons and articulated legs.
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 5;
         ctx.beginPath();
-        ctx.arc(0, 0, 16, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#475569';
+        ctx.moveTo(-7, 5);
+        ctx.lineTo(-11 + stride, 17);
+        ctx.moveTo(7, 5);
+        ctx.lineTo(11 - stride, 17);
+        ctx.stroke();
+        ctx.strokeStyle = '#94a3b8';
         ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-11 + stride, 17);
+        ctx.lineTo(-16 + stride, 18);
+        ctx.moveTo(11 - stride, 17);
+        ctx.lineTo(6 - stride, 18);
+        ctx.stroke();
+        ctx.fillStyle = '#475569';
+        ctx.beginPath();
+        ctx.arc(-7, 5, 3.5, 0, Math.PI * 2);
+        ctx.arc(7, 5, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        metalPlate(-17, -12, 34, 21, 4, '#e2e8f0', '#64748b', '#334155');
+        metalPlate(-11, -16, 21, 7, 2, '#f8fafc', '#94a3b8', '#64748b');
+        metalPlate(10, -8, 10, 13, 2, '#cbd5e1', '#475569', '#1e293b');
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(9, -7, 7, 4);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(12, -6, 3, 2);
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(14, 2, 8, 2);
+        ctx.fillRect(14, 6, 8, 2);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(20, 1, 4, 1.5);
+        ctx.fillRect(20, 5, 4, 1.5);
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(-13, -8, 5, 3);
+        rivet(-13, -3);
+        rivet(5, -10);
+        rivet(5, 5);
+      } else if (e.type === 'atat') {
+        // Massive siege walker: broad armored hull, four articulated legs and command cockpit.
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(-16, -8);
+        ctx.lineTo(-21 + stride * 0.55, -22);
+        ctx.moveTo(-11, 9);
+        ctx.lineTo(-15 - stride * 0.55, 24);
+        ctx.moveTo(12, -8);
+        ctx.lineTo(17 - stride * 0.55, -22);
+        ctx.moveTo(17, 9);
+        ctx.lineTo(23 + stride * 0.55, 24);
+        ctx.stroke();
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-21 + stride * 0.55, -22);
+        ctx.lineTo(-27 + stride * 0.55, -22);
+        ctx.moveTo(-15 - stride * 0.55, 24);
+        ctx.lineTo(-21 - stride * 0.55, 24);
+        ctx.moveTo(17 - stride * 0.55, -22);
+        ctx.lineTo(23 - stride * 0.55, -22);
+        ctx.moveTo(23 + stride * 0.55, 24);
+        ctx.lineTo(29 + stride * 0.55, 24);
         ctx.stroke();
 
-        const saberGlow = getGlowSprite('#ef4444', 20);
-        const sAngle = state.animTime * 7;
-        const sx = Math.cos(sAngle) * 26;
-        const sy = Math.sin(sAngle) * 26;
-        ctx.drawImage(saberGlow, sx - 20, sy - 20, 40, 40);
-        ctx.strokeStyle = '#f87171';
-        ctx.lineWidth = 4;
+        metalPlate(-24, -17, 48, 34, 6, '#f8fafc', '#94a3b8', '#475569');
+        metalPlate(-17, -13, 34, 6, 2, '#e2e8f0', '#64748b', '#475569');
+        metalPlate(-17, 4, 34, 8, 2, '#cbd5e1', '#64748b', '#475569');
+        metalPlate(19, -10, 17, 20, 3, '#e2e8f0', '#64748b', '#334155');
+        metalPlate(29, -7, 8, 5, 1.5, '#475569', '#0f172a', '#020617');
+        metalPlate(29, 2, 8, 5, 1.5, '#475569', '#0f172a', '#020617');
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(34, -6, 3, 3);
+        ctx.fillRect(34, 3, 3, 3);
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(-11, -7, 18, 14);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(-9, -5, 14, 10);
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(-6, -3, 8, 6);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(-2, -2, 3, 3);
+        for (let i = 0; i < 4; i++) {
+          rivet(-19 + i * 12, -14, '#64748b');
+          rivet(-19 + i * 12, 14, '#64748b');
+        }
+      } else if (e.type === 'sith') {
+        // Darth Vader: flowing dark cape, chest controls, iconic helmet and animated saber.
+        ctx.fillStyle = '#02040a';
         ctx.beginPath();
-        ctx.moveTo(-sx * 0.5, -sy * 0.5);
-        ctx.lineTo(sx, sy);
+        ctx.moveTo(-13, -10);
+        ctx.lineTo(-21, 8);
+        ctx.lineTo(-17, 21);
+        ctx.lineTo(10, 21);
+        ctx.lineTo(17, 7);
+        ctx.lineTo(12, -10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.2;
         ctx.stroke();
+
+        metalPlate(-11, -8, 21, 24, 5, '#1f2937', '#020617', '#64748b');
+        metalPlate(-7, -1, 13, 11, 2, '#0f172a', '#020617', '#475569');
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(-4, 1, 3, 2);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(1, 1, 3, 2);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(-4, 5, 8, 1.5);
+        metalPlate(-9, 10, 17, 5, 1.5, '#475569', '#0f172a', '#94a3b8');
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(-5, 11, 2, 2);
+        ctx.fillRect(0, 11, 2, 2);
+
+        ctx.fillStyle = '#05070d';
+        ctx.beginPath();
+        ctx.moveTo(-10, -10);
+        ctx.lineTo(-7, -17);
+        ctx.lineTo(1, -21);
+        ctx.lineTo(10, -16);
+        ctx.lineTo(13, -8);
+        ctx.lineTo(8, -3);
+        ctx.lineTo(-7, -3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        ctx.fillStyle = '#111827';
+        ctx.beginPath();
+        ctx.moveTo(-7, -9);
+        ctx.lineTo(-4, -13);
+        ctx.lineTo(5, -13);
+        ctx.lineTo(9, -8);
+        ctx.lineTo(5, -2);
+        ctx.lineTo(-5, -2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath();
+        ctx.moveTo(-3, -11);
+        ctx.lineTo(3, -11);
+        ctx.lineTo(5, -6);
+        ctx.lineTo(0, -3);
+        ctx.lineTo(-5, -6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(5, -9, 3, 1.8);
+        ctx.fillRect(-8, -9, 3, 1.8);
+        glowDot(7, -8, 1.1, '#fb7185');
+
+        const saberAngle = state.animTime * 6.5;
+        const saberX = Math.cos(saberAngle) * 27;
+        const saberY = Math.sin(saberAngle) * 27;
+        ctx.save();
+        ctx.shadowColor = '#ef4444';
+        ctx.shadowBlur = 13;
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.5)';
+        ctx.lineWidth = 9;
+        ctx.beginPath();
+        ctx.moveTo(-saberX * 0.55, -saberY * 0.55);
+        ctx.lineTo(saberX, saberY);
+        ctx.stroke();
+        ctx.strokeStyle = '#fca5a5';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(-saberX * 0.55, -saberY * 0.55);
+        ctx.lineTo(saberX, saberY);
+        ctx.stroke();
+        ctx.restore();
+        metalPlate(-saberX * 0.55 - 4, -saberY * 0.55 - 2, 8, 4, 1, '#cbd5e1', '#475569', '#020617');
       }
 
       ctx.restore();
 
-      // Health Bar
+      // Health bar stays above each unit and remains readable at every scale.
       if (e.hp < e.maxHp || e.isBoss || state.inspectedEnemy === e) {
-        const bw = e.isBoss ? 48 : 28;
+        const bw = e.isBoss ? 52 : 30;
         const bh = e.isBoss ? 5 : 3.5;
         const bx = e.x - bw / 2;
-        const by = e.y - e.radius - 10;
-        const pct = Math.max(0, e.hp / e.maxHp);
+        const by = e.y - e.radius - (e.isBoss ? 13 : 10);
+        const pct = Math.max(0, Math.min(1, e.hp / e.maxHp));
 
-        ctx.fillStyle = 'rgba(2, 6, 23, 0.85)';
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.88)';
         ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
         ctx.fillStyle = pct > 0.5 ? '#22c55e' : pct > 0.25 ? '#f59e0b' : '#ef4444';
         ctx.fillRect(bx, by, bw * pct, bh);
+        ctx.strokeStyle = 'rgba(226, 232, 240, 0.32)';
+        ctx.lineWidth = 0.7;
+        ctx.strokeRect(bx, by, bw, bh);
       }
     }
 
