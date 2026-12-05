@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Tactical Uplink top-down tower sprite">
+<defs>
+  <radialGradient id="plate" cx="48%" cy="40%" r="65%"><stop offset="0" stop-color="#475569"/><stop offset=".62" stop-color="#1e293b"/><stop offset="1" stop-color="#080f1c"/></radialGradient>
+  <linearGradient id="armor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#94a3b8"/><stop offset=".42" stop-color="#334155"/><stop offset="1" stop-color="#0b1220"/></linearGradient>
+  <linearGradient id="accentMetal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#bae6fd"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
+  <radialGradient id="core" cx="45%" cy="35%" r="70%"><stop stop-color="#f8fafc"/><stop offset=".22" stop-color="#bae6fd"/><stop offset="1" stop-color="#38bdf8"/></radialGradient>
+  <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<ellipse cx="82" cy="128" rx="46" ry="12" fill="#000" opacity=".45" filter="url(#shadow)"/>
+<circle cx="80" cy="78" r="53" fill="#020617" stroke="#64748b" stroke-width="2"/>
+<circle cx="80" cy="78" r="48" fill="url(#plate)" stroke="#0f172a" stroke-width="3"/>
+<circle cx="80" cy="78" r="43" fill="none" stroke="#38bdf8" stroke-opacity=".72" stroke-width="2.4"/>
+<circle cx="80" cy="78" r="38" fill="none" stroke="#cbd5e1" stroke-opacity=".22" stroke-width="1.2" stroke-dasharray="4 5"/>
+<g fill="#cbd5e1" opacity=".55">
+  <circle cx="80" cy="31" r="2"/><circle cx="127" cy="78" r="2"/><circle cx="80" cy="125" r="2"/><circle cx="33" cy="78" r="2"/>
+</g>
+
+<g stroke="#082f49" stroke-width="3" stroke-linejoin="round">
+  <path d="M80 78 80 34M80 78 124 78M80 78 80 122M80 78 36 78" stroke="#38bdf8" stroke-width="7" stroke-linecap="round"/>
+  <g fill="#0c4a6e" stroke="#7dd3fc" stroke-width="2">
+    <rect x="70" y="27" width="20" height="20" rx="5"/>
+    <rect x="113" y="68" width="20" height="20" rx="5"/>
+    <rect x="70" y="111" width="20" height="20" rx="5"/>
+    <rect x="27" y="68" width="20" height="20" rx="5"/>
+  </g>
+  <circle cx="80" cy="78" r="27" fill="#0c4a6e" stroke="#38bdf8" stroke-width="4"/>
+  <circle cx="80" cy="78" r="19" fill="#082f49" stroke="#7dd3fc" stroke-width="2"/>
+  <circle cx="80" cy="78" r="11" fill="#164e63" stroke="#bae6fd" stroke-width="2"/>
+  <circle cx="80" cy="78" r="5" fill="#e0f2fe"/>
+</g>
+<g fill="#bae6fd" filter="url(#glow)">
+  <circle cx="80" cy="37" r="3"><animate attributeName="opacity" values=".2;1;.2" dur="1.4s" repeatCount="indefinite"/></circle>
+  <circle cx="123" cy="78" r="3"><animate attributeName="opacity" values="1;.2;1" dur="1.4s" repeatCount="indefinite"/></circle>
+  <circle cx="80" cy="121" r="3"><animate attributeName="opacity" values=".2;1;.2" dur="1.4s" repeatCount="indefinite"/></circle>
+  <circle cx="37" cy="78" r="3"><animate attributeName="opacity" values="1;.2;1" dur="1.4s" repeatCount="indefinite"/></circle>
+</g>
+<circle cx="80" cy="78" r="33" fill="none" stroke="#38bdf8" stroke-width="2" opacity=".55"><animate attributeName="r" values="30;40;30" dur="2.6s" repeatCount="indefinite"/><animate attributeName="opacity" values=".65;.08;.65" dur="2.6s" repeatCount="indefinite"/></circle>
+
+<g fill="#bae6fd" opacity=".9"><circle cx="48" cy="111" r="2"/><circle cx="112" cy="111" r="2"/></g>
+</svg>

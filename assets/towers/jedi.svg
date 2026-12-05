@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Jedi Guardian top-down tower sprite">
+<defs>
+  <radialGradient id="plate" cx="48%" cy="40%" r="65%"><stop offset="0" stop-color="#475569"/><stop offset=".62" stop-color="#1e293b"/><stop offset="1" stop-color="#080f1c"/></radialGradient>
+  <linearGradient id="armor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#94a3b8"/><stop offset=".42" stop-color="#334155"/><stop offset="1" stop-color="#0b1220"/></linearGradient>
+  <linearGradient id="accentMetal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#86efac"/><stop offset="1" stop-color="#22c55e"/></linearGradient>
+  <radialGradient id="core" cx="45%" cy="35%" r="70%"><stop stop-color="#f8fafc"/><stop offset=".22" stop-color="#86efac"/><stop offset="1" stop-color="#22c55e"/></radialGradient>
+  <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<ellipse cx="82" cy="128" rx="46" ry="12" fill="#000" opacity=".45" filter="url(#shadow)"/>
+<circle cx="80" cy="78" r="53" fill="#020617" stroke="#64748b" stroke-width="2"/>
+<circle cx="80" cy="78" r="48" fill="url(#plate)" stroke="#0f172a" stroke-width="3"/>
+<circle cx="80" cy="78" r="43" fill="none" stroke="#22c55e" stroke-opacity=".72" stroke-width="2.4"/>
+<circle cx="80" cy="78" r="38" fill="none" stroke="#cbd5e1" stroke-opacity=".22" stroke-width="1.2" stroke-dasharray="4 5"/>
+<g fill="#cbd5e1" opacity=".55">
+  <circle cx="80" cy="31" r="2"/><circle cx="127" cy="78" r="2"/><circle cx="80" cy="125" r="2"/><circle cx="33" cy="78" r="2"/>
+</g>
+
+<g stroke="#052e16" stroke-width="3" stroke-linejoin="round">
+  <path d="M80 44 97 54 108 79 100 106 80 119 60 106 52 79 63 54Z" fill="#365344"/>
+  <path d="M80 49 92 61 96 88 80 108 64 88 68 61Z" fill="#14532d"/>
+  <path d="M64 59 80 52 96 59 90 72 70 72Z" fill="#a3a3a3"/>
+  <ellipse cx="80" cy="52" rx="11" ry="13" fill="#c4a484"/>
+  <path d="M68 50q2-16 12-16t12 16l-6-5H74Z" fill="#292524"/>
+  <path d="M57 76 42 92l10 9 18-13M103 76l15 16-10 9-18-13" fill="#475569"/>
+  <path d="M76 70h8v31h-8z" fill="#0f172a"/>
+</g>
+<g transform="rotate(34 105 79)">
+  <rect x="101" y="25" width="8" height="73" rx="4" fill="#22c55e" opacity=".25" filter="url(#glow)"/>
+  <rect x="103" y="27" width="4" height="70" rx="2" fill="#86efac" filter="url(#glow)"/>
+  <rect x="100" y="91" width="10" height="12" rx="3" fill="#94a3b8" stroke="#1e293b" stroke-width="2"/>
+  <rect x="102" y="95" width="6" height="4" rx="1" fill="#f8fafc"/>
+</g>
+<path d="M59 119q21 9 42 0" fill="none" stroke="#86efac" stroke-width="2" opacity=".65"/>
+<circle cx="80" cy="52" r="16" fill="none" stroke="#86efac" stroke-width="2" opacity=".22"><animate attributeName="r" values="14;18;14" dur="2.4s" repeatCount="indefinite"/></circle>
+
+<g fill="#86efac" opacity=".9"><circle cx="48" cy="111" r="2"/><circle cx="112" cy="111" r="2"/></g>
+</svg>

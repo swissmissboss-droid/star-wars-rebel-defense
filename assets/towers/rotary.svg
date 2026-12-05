@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Rotary Blaster Battery top-down tower sprite">
+<defs>
+  <radialGradient id="plate" cx="48%" cy="40%" r="65%"><stop offset="0" stop-color="#475569"/><stop offset=".62" stop-color="#1e293b"/><stop offset="1" stop-color="#080f1c"/></radialGradient>
+  <linearGradient id="armor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#94a3b8"/><stop offset=".42" stop-color="#334155"/><stop offset="1" stop-color="#0b1220"/></linearGradient>
+  <linearGradient id="accentMetal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fbcfe8"/><stop offset="1" stop-color="#ec4899"/></linearGradient>
+  <radialGradient id="core" cx="45%" cy="35%" r="70%"><stop stop-color="#f8fafc"/><stop offset=".22" stop-color="#fbcfe8"/><stop offset="1" stop-color="#ec4899"/></radialGradient>
+  <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<ellipse cx="82" cy="128" rx="46" ry="12" fill="#000" opacity=".45" filter="url(#shadow)"/>
+<circle cx="80" cy="78" r="53" fill="#020617" stroke="#64748b" stroke-width="2"/>
+<circle cx="80" cy="78" r="48" fill="url(#plate)" stroke="#0f172a" stroke-width="3"/>
+<circle cx="80" cy="78" r="43" fill="none" stroke="#ec4899" stroke-opacity=".72" stroke-width="2.4"/>
+<circle cx="80" cy="78" r="38" fill="none" stroke="#cbd5e1" stroke-opacity=".22" stroke-width="1.2" stroke-dasharray="4 5"/>
+<g fill="#cbd5e1" opacity=".55">
+  <circle cx="80" cy="31" r="2"/><circle cx="127" cy="78" r="2"/><circle cx="80" cy="125" r="2"/><circle cx="33" cy="78" r="2"/>
+</g>
+
+<g stroke="#500724" stroke-width="3" stroke-linejoin="round">
+  <path d="M43 68 45 38q1-9 10-9h50q9 0 10 9l2 30-11 17H54Z" fill="#831843"/>
+  <path d="M51 67V31q0-6 7-6h4q7 0 7 6v41Z" fill="#475569"/>
+  <path d="M72 66V25q0-6 7-6h3q7 0 7 6v42Z" fill="#475569"/>
+  <path d="M93 67V31q0-6 7-6h4q7 0 7 6v41Z" fill="#475569"/>
+  <g fill="#111827" stroke="#f9a8d4" stroke-width="2">
+    <circle cx="60" cy="30" r="5.5"/><circle cx="80.5" cy="24" r="5.5"/><circle cx="101" cy="30" r="5.5"/>
+  </g>
+  <g fill="#fbcfe8" stroke="none"><circle cx="60" cy="30" r="2.4"/><circle cx="80.5" cy="24" r="2.4"/><circle cx="101" cy="30" r="2.4"/></g>
+  <path d="M48 70q0-9 10-9h44q10 0 10 9v31q0 10-10 10H58q-10 0-10-10Z" fill="url(#armor)"/>
+  <circle cx="80" cy="83" r="20" fill="#500724" stroke="#ec4899" stroke-width="3"/>
+  <circle cx="80" cy="83" r="11" fill="#1f2937" stroke="#fbcfe8" stroke-width="2"/>
+  <circle cx="80" cy="83" r="5" fill="#f9a8d4"/>
+</g>
+<g stroke="#fbcfe8" stroke-width="2" opacity=".75"><path d="M53 74h10M97 74h10M53 94h10M97 94h10"/></g>
+<g fill="#fbcfe8"><circle cx="60" cy="30" r="2"><animate attributeName="opacity" values="1;.25;1" dur=".55s" repeatCount="indefinite"/></circle><circle cx="80.5" cy="24" r="2"/></g>
+
+<g fill="#fbcfe8" opacity=".9"><circle cx="48" cy="111" r="2"/><circle cx="112" cy="111" r="2"/></g>
+</svg>
