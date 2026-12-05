@@ -2856,13 +2856,6 @@
       return Math.min(ENDLESS_CONFIG.maxClearBonus, Math.round(raw));
     }
 
-    function computeEarlyLaunchBonus(currentWave) {
-      return Math.min(
-        ENDLESS_CONFIG.maxEarlyBonus,
-        ENDLESS_CONFIG.baseEarlyBonus + currentWave * ENDLESS_CONFIG.linearEarlyBonus
-      );
-    }
-
     function getWaveMilestoneInfo(waveNum) {
       if (waveNum <= 0) return { isBossWave: false, label: '' };
       if (waveNum === 10) return { isBossWave: true, label: 'BOSS: AT-AT ASSAULT' };
@@ -3040,19 +3033,15 @@
     }
 
     function launchNextWave() {
-      if (state.screen !== 'playing') return;
+      // A new round can only start after the previous round has fully cleared.
+      if (state.screen !== 'playing' || state.paused || state.waveActive) return;
       sound.init();
 
-      if (state.waveActive) {
-        const earlyBonus = computeEarlyLaunchBonus(state.wave);
-        state.credits += earlyBonus;
-        spawnFloatingText(LOGICAL_W * 0.5, 58, `EARLY LAUNCH +${earlyBonus} ₹`, '#fbbf24');
-      } else {
-        state.waveTotalEnemies = 0;
-        state.waveSpawnedEnemies = 0;
-        state.spawnQueue = [];
-        state.spawnCursor = 0;
-      }
+      state.waveTotalEnemies = 0;
+      state.waveSpawnedEnemies = 0;
+      state.spawnQueue = [];
+      state.spawnCursor = 0;
+      state.spawnTimer = 0;
 
       state.wave += 1;
       state.waveActive = true;
@@ -3119,7 +3108,12 @@
     // =========================================================================
     // 6. TOWER PLACEMENT, TARGETING & COMBAT
     // =========================================================================
-    function placeTower(c, r) {      if (state.screen !== 'playing') return;
+    function placeTower(c, r) {
+      if (state.screen !== 'playing') return;
+      if (state.paused) {
+        showBanner('RESUME THE BATTLE BEFORE DEPLOYING TURRETS');
+        return;
+      }
       if (!state.grid[r] || state.grid[r][c] === undefined) return;
 
       const existing = state.towers.find(t => t.c === c && t.r === r);
@@ -5301,8 +5295,6 @@
     function sellInspectedTower() {
       const tower = state.inspectedTower;
       if (!tower) return;
-      const refund = Math.floor(tower.totalInvested * 0.75);
-      state.credits += refund;
       if (state.grid[tower.r] && state.grid[tower.r][tower.c] === 'tower') {
         state.grid[tower.r][tower.c] = 'buildable';
       }
@@ -5310,7 +5302,7 @@
 
       sound.playChime(true);
       spawnParticles(tower.x, tower.y, '#94a3b8', 12, 100);
-      spawnFloatingText(tower.x, tower.y - 14, `+${refund} ₹`, '#4ade80');
+      spawnFloatingText(tower.x, tower.y - 14, 'SCRAPPED', '#94a3b8');
 
       clearUnitInspection();
       updateHUD();
@@ -5365,16 +5357,17 @@
         hudCache.bestWave = state.bestWave;
         document.getElementById('hudBestWave').textContent = `WAVE ${state.bestWave}`;
       }
-      if (force || hudCache.wave !== state.wave || hudCache.waveActive !== state.waveActive) {
+      if (force || hudCache.wave !== state.wave || hudCache.waveActive !== state.waveActive || hudCache.paused !== state.paused) {
         hudCache.wave = state.wave;
         hudCache.waveActive = state.waveActive;
         document.getElementById('hudWave').textContent = `WAVE ${state.wave}`;
 
         const nextBtn = document.getElementById('btnNextWave');
-        nextBtn.disabled = false;
+        nextBtn.disabled = state.waveActive || state.paused;
         if (state.waveActive) {
-          const earlyBonus = computeEarlyLaunchBonus(state.wave);
-          nextBtn.textContent = `Wave ${state.wave + 1} (+${earlyBonus} ₹)`;
+          nextBtn.textContent = `WAVE ${state.wave} IN PROGRESS`;
+        } else if (state.paused) {
+          nextBtn.textContent = 'RESUME TO LAUNCH';
         } else {
           nextBtn.textContent = `Launch Wave ${state.wave + 1}`;
         }
@@ -5534,6 +5527,10 @@
       }
 
       // Priority 3: Tower placement (two-tap preview on touch, single click on desktop)
+      if (state.paused) {
+        showBanner('RESUME THE BATTLE BEFORE DEPLOYING TURRETS');
+        return;
+      }
       if (isTouch) {
         if (!state.touchPreviewCell || state.touchPreviewCell.c !== cell.c || state.touchPreviewCell.r !== cell.r) {
           state.touchPreviewCell = { c: cell.c, r: cell.r };
