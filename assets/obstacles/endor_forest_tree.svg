@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs><radialGradient id="leaf"><stop stop-color="#9bd66b"/><stop offset=".55" stop-color="#3b8d43"/><stop offset="1" stop-color="#123d2a"/></radialGradient><radialGradient id="bark"><stop stop-color="#9b6b42"/><stop offset="1" stop-color="#3f281d"/></radialGradient></defs>
+<ellipse cx="67" cy="91" rx="43" ry="23" fill="#020b08" opacity=".45"/>
+<path d="M64 96 53 77 45 64 56 53 49 38 66 24 80 39 75 54 91 66 79 81Z" fill="url(#bark)" stroke="#b78b59" stroke-width="3"/>
+<path d="m63 81-9-20 12-12 8 17-3 23Z" fill="#d3a36b" opacity=".7"/>
+<path d="M18 56 27 31 48 20 65 25 77 12 101 27 112 50 101 69 110 83 87 103 63 97 39 108 17 86Z" fill="#123d2a" stroke="#276343" stroke-width="3"/>
+<path d="M22 54 31 34 49 23 63 30 58 52 40 68 20 72Z" fill="url(#leaf)"/>
+<path d="m65 25 13-10 21 13 8 20-23 11-20-8Z" fill="#5aa94f"/>
+<path d="m40 68 18-16 20 6 12 20-9 23-22-4-21 11-19-22Z" fill="#2e7d3e"/>
+<path d="m81 57 23-10 8 20-12 18-20-7Z" fill="#76bb58"/>
+<path d="m31 34 18-11 14 7-10 18-23 7Z" fill="#a3d66b"/>
+<path d="m63 30 14-15 9 17-9 19-14-3Z" fill="#b4df79"/>
+<path d="m20 72 20-4 18 16-4 18-22 6-15-22Z" fill="#1d6336"/>
+<g fill="#d4ef9a" opacity=".8"><circle cx="37" cy="42" r="3"/><circle cx="91" cy="35" r="3"/><circle cx="83" cy="77" r="4"/><circle cx="45" cy="86" r="3"/></g>
+<path d="M58 95q8-8 17-2" fill="none" stroke="#d5ad7a" stroke-width="3"/>
+</svg>

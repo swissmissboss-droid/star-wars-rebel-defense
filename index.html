@@ -2466,7 +2466,7 @@
           }
         ],
         obstacles: [
-          { c: 1, r: 2 }, { c: 2, r: 8 }, { c: 5, r: 5 }, { c: 9, r: 3 },
+          { c: 1, r: 2 }, { c: 2, r: 8 }, { c: 5, r: 5 }, { c: 14, r: 5 },
           { c: 13, r: 4 }, { c: 13, r: 7 }, { c: 14, r: 6 }
         ]
       }
@@ -2494,6 +2494,29 @@
       krayt: 'krayt_dragon.svg'
     };
     // This cache is used for small inspector portraits. Battlefield sprites use live <img> nodes.
+    const OBSTACLE_SPRITE_FILES = {
+      hoth: 'hoth_ice_rock.svg',
+      endor: 'endor_forest_tree.svg',
+      mustafar: 'mustafar_lava_rock.svg',
+      tatooineVaporator: 'tatooine_vaporator.svg',
+      tatooineBoulder: 'tatooine_boulder.svg',
+      geonosisFactory: 'geonosis_factory_hub.svg',
+      geonosisRock: 'geonosis_rock.svg'
+    };
+    const OBSTACLE_SPRITE_CACHE = Object.create(null);
+    for (const [type, filename] of Object.entries(OBSTACLE_SPRITE_FILES)) {
+      const sprite = new Image();
+      sprite.decoding = 'async';
+      sprite.src = 'assets/obstacles/' + filename;
+      OBSTACLE_SPRITE_CACHE[type] = sprite;
+    }
+    function getObstacleSprite(theme, c, r) {
+      let key = theme;
+      if (theme === 'tatooine') key = (c + r) % 2 === 0 ? 'tatooineVaporator' : 'tatooineBoulder';
+      else if (theme === 'geonosis') key = (c + r) % 2 === 1 ? 'geonosisFactory' : 'geonosisRock';
+      return OBSTACLE_SPRITE_CACHE[key] || null;
+    }
+
     const ENEMY_SPRITE_CACHE = Object.create(null);
     for (const [type, filename] of Object.entries(ENEMY_SPRITE_FILES)) {
       const sprite = new Image();
@@ -3202,6 +3225,11 @@
           });
         }
       }
+
+      // Remove any map prop whose tile was claimed by a route. This keeps roads clear even if a future map edit overlaps them.
+      state.obstacles = state.obstacles.filter(obs =>
+        state.grid[obs.r] && state.grid[obs.r][obs.c] === 'obstacle'
+      );
 
       state.goalPoints = Array.from(goalMap.values());
 
@@ -4342,6 +4370,16 @@
     function drawObstacle(c, r, theme) {
       const cx = c * TILE_SIZE + TILE_SIZE / 2;
       const cy = r * TILE_SIZE + TILE_SIZE / 2;
+      const sprite = getObstacleSprite(theme, c, r);
+      if (sprite && sprite.complete && sprite.naturalWidth > 0) {
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.48)';
+        ctx.shadowBlur = 9;
+        ctx.shadowOffsetY = 5;
+        ctx.drawImage(sprite, cx - 36, cy - 36, 72, 72);
+        ctx.restore();
+        return;
+      }
 
       ctx.save();
       ctx.fillStyle = 'rgba(2, 6, 23, 0.45)';
