@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Top-down planetary mining rig">
+  <defs>
+    <linearGradient id="shell" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#64748b"/>
+      <stop offset=".5" stop-color="#334155"/>
+      <stop offset="1" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fef3c7"/>
+      <stop offset=".45" stop-color="#f59e0b"/>
+      <stop offset="1" stop-color="#92400e"/>
+    </linearGradient>
+    <radialGradient id="core">
+      <stop offset="0" stop-color="#fef9c3"/>
+      <stop offset=".55" stop-color="#fbbf24"/>
+      <stop offset="1" stop-color="#78350f"/>
+    </radialGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+  </defs>
+  <ellipse cx="64" cy="70" rx="49" ry="45" fill="#020617" opacity=".55" filter="url(#shadow)"/>
+  <!-- tracked mining chassis -->
+  <g fill="#0f172a" stroke="#94a3b8" stroke-width="2.2">
+    <rect x="15" y="35" width="22" height="60" rx="10"/>
+    <rect x="91" y="35" width="22" height="60" rx="10"/>
+  </g>
+  <g fill="#475569" stroke="#cbd5e1" stroke-width="1.1">
+    <path d="M22 43v44M29 43v44M98 43v44M105 43v44" stroke-dasharray="5 5"/>
+    <circle cx="26" cy="44" r="4" fill="#fbbf24"/><circle cx="26" cy="86" r="4" fill="#fbbf24"/>
+    <circle cx="102" cy="44" r="4" fill="#fbbf24"/><circle cx="102" cy="86" r="4" fill="#fbbf24"/>
+  </g>
+  <rect x="30" y="27" width="68" height="74" rx="17" fill="url(#shell)" stroke="#cbd5e1" stroke-width="2.4"/>
+  <path d="M39 38h50v52H39z" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/>
+  <path d="M44 45h40l-5 14H49z" fill="#0f172a" stroke="#94a3b8" stroke-width="1.2"/>
+  <path d="M48 49h32" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="64" cy="74" r="19" fill="#0b1220" stroke="#f59e0b" stroke-width="3"/>
+  <circle cx="64" cy="74" r="13" fill="url(#core)" stroke="#fde68a" stroke-width="1.8"/>
+  <circle cx="64" cy="74" r="5" fill="#334155" stroke="#fef3c7" stroke-width="1.4"/>
+  <!-- forward extraction boom -->
+  <path d="M55 30 55 18 64 9 73 18 73 30" fill="#334155" stroke="#cbd5e1" stroke-width="2"/>
+  <path d="M60 27V17M68 27V17" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/>
+  <g transform="translate(64 12)">
+    <circle r="12" fill="#111827" stroke="#f59e0b" stroke-width="3"/>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="2.4s" repeatCount="indefinite"/>
+      <path d="M0-10 3-3 10 0 3 3 0 10-3 3-10 0-3-3z" fill="url(#gold)" stroke="#fef3c7" stroke-width="1.2"/>
+      <circle r="3.2" fill="#1e293b" stroke="#fde68a" stroke-width="1.2"/>
+    </g>
+  </g>
+  <!-- side utility lights and detailing -->
+  <g fill="#fbbf24" stroke="#fef3c7" stroke-width="1">
+    <circle cx="40" cy="94" r="3.3"/><circle cx="88" cy="94" r="3.3"/>
+    <circle cx="40" cy="34" r="2.5"/><circle cx="88" cy="34" r="2.5"/>
+  </g>
+  <path d="M43 103h42M48 108h32" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+  <path d="M17 63h8M103 63h8" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+</svg>

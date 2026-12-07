@@ -961,6 +961,7 @@
     .icon-box--mortar   { background: rgba(249, 115, 22, 0.16); border: 1px solid rgba(251, 146, 60, 0.45); color: #fdba74; }
     .icon-box--rotary   { background: rgba(236, 72, 153, 0.16); border: 1px solid rgba(244, 114, 182, 0.45); color: #f9a8d4; }
     .icon-box--uplink   { background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(125, 211, 252, 0.45); color: #7dd3fc; }
+    .icon-box--miner    { background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(251, 191, 36, 0.5); color: #fcd34d; }
 
     .tower-card-body {
       min-width: 0;
@@ -1642,6 +1643,7 @@
           <button class="cat-filter-btn" data-category="Rapid Fire">Rapid Fire</button>
           <button class="cat-filter-btn" data-category="Explosive">Explosive</button>
           <button class="cat-filter-btn" data-category="Support">Support</button>
+          <button class="cat-filter-btn" data-category="Economy">Economy</button>
           <button class="cat-filter-btn" data-category="Special">Special</button>
         </div>
 
@@ -2191,6 +2193,25 @@
           { range: 210, damage: 25, burstCount: 6, burstInterval: 0.055, cooldown: 0.80, upgradeCost: null, special: '6-Bolt Overdrive' }
         ]
       },
+      miner: {
+        id: 'miner',
+        name: 'Planetary Mining Rig',
+        category: 'Economy',
+        role: 'Passive Resource Extraction',
+        attackStyle: 'Planetary Deposit Mining',
+        description: 'A compact autonomous mining rig that extracts resources from nearby planetary props. It pays credits whenever a wave is cleared and can only claim one deposit at a time.',
+        iconClass: 'icon-box--miner',
+        svgIcon: '<svg viewBox="0 0 24 24"><path d="M3 18h18v3H3zm3-2V9l3-3 3 3v7zm7 0V5l3-2 3 2v11zM8 11h2v2H8zm7-3h2v2h-2z"/></svg>',
+        cost: 100,
+        color: '#f59e0b',
+        accent: '#fde68a',
+        isEconomyTower: true,
+        tiers: [
+          { range: 165, income: 10, upgradeCost: 125, special: '+10 credits per cleared wave' },
+          { range: 190, income: 16, upgradeCost: 180, special: '+16 credits per cleared wave' },
+          { range: 220, income: 24, upgradeCost: null, special: '+24 credits per cleared wave' }
+        ]
+      },
       uplink: {
         id: 'uplink',
         name: 'Tactical Uplink',
@@ -2621,7 +2642,8 @@
       marksman: 'marksman.svg',
       mortar: 'mortar.svg',
       rotary: 'rotary.svg',
-      uplink: 'uplink.svg'
+      uplink: 'uplink.svg',
+      miner: 'miner.svg'
     };
     const towerSpriteLayer = document.getElementById('towerSpriteLayer');
     const towerSpriteNodes = new Map();
@@ -2686,7 +2708,7 @@
       // Weapon barrels in the SVGs point toward the top of the sprite. Jedi and Uplink
       // have their own hand-held / radial orientations and use different aim offsets.
       const angle = Number.isFinite(tower.angle) ? tower.angle : 0;
-      const spriteAngle = tower.type === 'uplink' ? 0
+      const spriteAngle = tower.type === 'uplink' || tower.type === 'miner' ? 0
         : tower.type === 'jedi' ? angle
         : angle + Math.PI / 2;
       entry.art.style.transform = `rotate(${spriteAngle}rad)`;
@@ -3073,6 +3095,13 @@
       ).map(t => ({ ...t }));
       for (const tower of state.towers) {
         if (state.grid[tower.r]) state.grid[tower.r][tower.c] = 'tower';
+        if (tower.type === 'miner') tower.miningTarget = null;
+      }
+      for (const tower of state.towers) {
+        if (tower.type !== 'miner') continue;
+        const stats = TOWER_DEFS.miner.tiers[Math.max(0, Math.min(2, tower.tier || 0))];
+        tower.tier = Math.max(0, Math.min(2, tower.tier || 0));
+        tower.miningTarget = findAvailableMiningObstacle(tower.x, tower.y, stats.range);
       }
 
       state.enemies = (Array.isArray(save.enemies) ? save.enemies : []).filter(e =>
@@ -3533,6 +3562,93 @@
     // =========================================================================
     // 6. TOWER PLACEMENT, TARGETING & COMBAT
     // =========================================================================
+    function getMinerTargetObstacle(tower) {
+      if (!tower || tower.type !== 'miner' || !tower.miningTarget) return null;
+      return state.obstacles.find(obs =>
+        obs.c === tower.miningTarget.c && obs.r === tower.miningTarget.r
+      ) || null;
+    }
+
+    function findAvailableMiningObstacle(x, y, range, ignoreTower = null) {
+      const claimed = new Set();
+      for (let i = 0; i < state.towers.length; i++) {
+        const tower = state.towers[i];
+        if (tower === ignoreTower || tower.type !== 'miner' || !tower.miningTarget) continue;
+        claimed.add(`${tower.miningTarget.c},${tower.miningTarget.r}`);
+      }
+
+      let best = null;
+      let bestDistSq = range * range;
+      for (let i = 0; i < state.obstacles.length; i++) {
+        const obs = state.obstacles[i];
+        if (claimed.has(`${obs.c},${obs.r}`)) continue;
+        const ox = obs.c * TILE_SIZE + TILE_SIZE / 2;
+        const oy = obs.r * TILE_SIZE + TILE_SIZE / 2;
+        const dSq = distSq(x, y, ox, oy);
+        if (dSq <= bestDistSq) {
+          bestDistSq = dSq;
+          best = { c: obs.c, r: obs.r };
+        }
+      }
+      return best;
+    }
+
+    function getMiningSiteName(obs) {
+      if (!obs || !state.currentMap) return 'NO DEPOSIT';
+      const theme = state.currentMap.theme;
+      if (theme === 'hoth') return 'Ice Crystal Vein';
+      if (theme === 'endor') return 'Forest Biomass';
+      if (theme === 'mustafar') return 'Volcanic Ore';
+      if (theme === 'tatooine') return (obs.c + obs.r) % 2 === 0 ? 'Vaporator Components' : 'Sandstone Deposit';
+      if (theme === 'geonosis') return (obs.c + obs.r) % 2 === 1 ? 'Factory Salvage' : 'Geonosian Ore';
+      return 'Planetary Resources';
+    }
+
+    function drawMiningConnections() {
+      for (let i = 0; i < state.towers.length; i++) {
+        const tower = state.towers[i];
+        if (tower.type !== 'miner') continue;
+        const obs = getMinerTargetObstacle(tower);
+        if (!obs) continue;
+
+        const ox = obs.c * TILE_SIZE + TILE_SIZE / 2;
+        const oy = obs.r * TILE_SIZE + TILE_SIZE / 2;
+        const pulse = 0.5 + Math.sin(state.animTime * 4 + i) * 0.5;
+        const gradient = ctx.createLinearGradient(tower.x, tower.y, ox, oy);
+        gradient.addColorStop(0, 'rgba(245, 158, 11, 0.16)');
+        gradient.addColorStop(0.5, 'rgba(253, 224, 71, 0.82)');
+        gradient.addColorStop(1, 'rgba(245, 158, 11, 0.38)');
+
+        ctx.save();
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = gradient;
+        ctx.setLineDash([7, 7]);
+        ctx.lineDashOffset = -state.animTime * 34;
+        ctx.beginPath();
+        ctx.moveTo(tower.x, tower.y);
+        ctx.lineTo(ox, oy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.globalAlpha = 0.45 + pulse * 0.4;
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(ox, oy, 12 + pulse * 4, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const packetT = (state.animTime * 0.55 + i * 0.23) % 1;
+        const px = tower.x + (ox - tower.x) * packetT;
+        const py = tower.y + (oy - tower.y) * packetT;
+        ctx.globalAlpha = 0.95;
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath();
+        ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
     function placeTower(c, r) {
       if (state.screen !== 'playing') return;
       if (state.paused) {
@@ -3563,6 +3679,17 @@
         return;
       }
 
+      const towerX = c * TILE_SIZE + TILE_SIZE / 2;
+      const towerY = r * TILE_SIZE + TILE_SIZE / 2;
+      const miningTarget = type === 'miner'
+        ? findAvailableMiningObstacle(towerX, towerY, def.tiers[0].range)
+        : null;
+      if (type === 'miner' && !miningTarget) {
+        sound.playChime(false);
+        showBanner('MINING RIG NEEDS AN UNCLAIMED PLANETARY PROP IN RANGE');
+        return;
+      }
+
       sound.init();
       state.credits -= def.cost;
       state.grid[r][c] = 'tower';
@@ -3585,7 +3712,9 @@
         linkedTowerCount: 0,
         targetMode: 'first',
         kills: 0,
-        totalInvested: def.cost
+        totalInvested: def.cost,
+        miningTarget: miningTarget ? { ...miningTarget } : null,
+        miningPhase: Math.random() * Math.PI * 2
       };
       state.towers.push(tower);
       state.selectedTowerType = null;
@@ -3911,7 +4040,7 @@
         const rSq = uStats.range * uStats.range;
         for (let j = 0; j < state.towers.length; j++) {
           const ally = state.towers[j];
-          if (ally.type === 'uplink') continue;
+          if (ally.type === 'uplink' || ally.type === 'miner') continue;
           if (distSq(u.x, u.y, ally.x, ally.y) <= rSq) {
             u.linkedTowerCount += 1;
             ally.activeFireRateBonus = Math.max(ally.activeFireRateBonus, uStats.fireRateBonus);
@@ -3922,7 +4051,7 @@
       // Update Towers
       for (let i = 0; i < state.towers.length; i++) {
         const t = state.towers[i];
-        if (t.type === 'uplink') continue;
+        if (t.type === 'uplink' || t.type === 'miner') continue;
 
         const def = TOWER_DEFS[t.type];
         const stats = def.tiers[t.tier];
@@ -4232,9 +4361,19 @@
         state.spawnQueue = [];
         state.spawnCursor = 0;
         const supplyGrant = computeWaveSupplyGrant(state.wave);
-        state.credits += supplyGrant;
+        let miningGrant = 0;
+        for (let i = 0; i < state.towers.length; i++) {
+          const miner = state.towers[i];
+          if (miner.type !== 'miner' || !getMinerTargetObstacle(miner)) continue;
+          const tier = Math.max(0, Math.min(2, miner.tier || 0));
+          miningGrant += TOWER_DEFS.miner.tiers[tier].income;
+        }
+        state.credits += supplyGrant + miningGrant;
         sound.playChime(true);
-        spawnFloatingText(LOGICAL_W * 0.5, LOGICAL_H * 0.25, `WAVE ${state.wave} CLEARED — SUPPLY GRANT +${supplyGrant} ₹`, '#4ade80');
+        const clearText = miningGrant > 0
+          ? `WAVE ${state.wave} CLEARED — SUPPLY +${supplyGrant} ₹ | MINING +${miningGrant} ₹`
+          : `WAVE ${state.wave} CLEARED — SUPPLY GRANT +${supplyGrant} ₹`;
+        spawnFloatingText(LOGICAL_W * 0.5, LOGICAL_H * 0.25, clearText, '#4ade80');
         updateHUD();
 
         const nextMilestone = getWaveMilestoneInfo(state.wave + 1);
@@ -4797,6 +4936,7 @@
         const obs = state.obstacles[i];
         drawObstacle(obs.c, obs.r, theme);
       }
+      drawMiningConnections();
       for (let i = 0; i < state.goalPoints.length; i++) {
         const gp = state.goalPoints[i];
         drawShieldGenerator(gp.x, gp.y);
@@ -4805,24 +4945,36 @@
       // 5. Placement Hover Preview
       if (state.hoverCell && state.selectedTowerType && !state.inspectedTower) {
         const { c, r } = state.hoverCell;
-        const valid = Boolean(state.grid[r] && state.grid[r][c] === 'buildable');
+        const terrainValid = Boolean(state.grid[r] && state.grid[r][c] === 'buildable');
         const def = TOWER_DEFS[state.selectedTowerType];
         const cx = c * TILE_SIZE + TILE_SIZE / 2;
         const cy = r * TILE_SIZE + TILE_SIZE / 2;
-        if (def && valid) {
+        if (def && terrainValid) {
           const isUplink = def.id === 'uplink';
+          const isMiner = def.id === 'miner';
+          const hasMiningSite = !isMiner || !!findAvailableMiningObstacle(cx, cy, def.tiers[0].range);
+          const valid = hasMiningSite;
           ctx.save();
-          ctx.fillStyle = isUplink ? 'rgba(34, 211, 238, 0.14)' : 'rgba(56, 189, 248, 0.14)';
-          ctx.strokeStyle = isUplink ? 'rgba(34, 211, 238, 0.75)' : 'rgba(56, 189, 248, 0.65)';
+          ctx.fillStyle = !valid ? 'rgba(239, 68, 68, 0.16)'
+            : isMiner ? 'rgba(245, 158, 11, 0.16)'
+            : isUplink ? 'rgba(34, 211, 238, 0.14)' : 'rgba(56, 189, 248, 0.14)';
+          ctx.strokeStyle = !valid ? 'rgba(248, 113, 113, 0.8)'
+            : isMiner ? 'rgba(251, 191, 36, 0.85)'
+            : isUplink ? 'rgba(34, 211, 238, 0.75)' : 'rgba(56, 189, 248, 0.65)';
           ctx.lineWidth = 2;
           ctx.fillRect(c * TILE_SIZE + 3, r * TILE_SIZE + 3, TILE_SIZE - 6, TILE_SIZE - 6);
           ctx.strokeRect(c * TILE_SIZE + 3, r * TILE_SIZE + 3, TILE_SIZE - 6, TILE_SIZE - 6);
 
           ctx.beginPath();
           ctx.arc(cx, cy, def.tiers[0].range, 0, Math.PI * 2);
-          ctx.fillStyle = isUplink ? 'rgba(34, 211, 238, 0.09)' : 'rgba(56, 189, 248, 0.07)';
+          ctx.fillStyle = !valid ? 'rgba(239, 68, 68, 0.05)'
+            : isMiner ? 'rgba(245, 158, 11, 0.08)'
+            : isUplink ? 'rgba(34, 211, 238, 0.09)' : 'rgba(56, 189, 248, 0.07)';
           ctx.fill();
           ctx.setLineDash([6, 6]);
+          ctx.strokeStyle = !valid ? 'rgba(248, 113, 113, 0.7)'
+            : isMiner ? 'rgba(251, 191, 36, 0.8)'
+            : isUplink ? 'rgba(34, 211, 238, 0.75)' : 'rgba(56, 189, 248, 0.65)';
           ctx.stroke();
           ctx.restore();
         }
@@ -5028,7 +5180,16 @@
       document.getElementById('inspSpecial').textContent = def.tiers[0].special;
 
       const base = def.tiers[0];
-      if (def.isSupportTower) {
+      if (def.isEconomyTower) {
+        document.getElementById('inspStat1Label').textContent = 'Credits / Round';
+        document.getElementById('inspDmg').textContent = `+${base.income} ₹`;
+        document.getElementById('inspStat2Label').textContent = 'Mining Target';
+        document.getElementById('inspRate').textContent = '1 nearby prop';
+        document.getElementById('inspStat3Label').textContent = 'Mining Radius';
+        document.getElementById('inspRange').textContent = `${base.range} px`;
+        document.getElementById('inspFourthStatLabel').textContent = 'Build Cost';
+        document.getElementById('inspKills').textContent = `${def.cost} ₹`;
+      } else if (def.isSupportTower) {
         document.getElementById('inspStat1Label').textContent = 'Fire-Rate Buff';
         document.getElementById('inspDmg').textContent = `+${Math.round(base.fireRateBonus * 100)}%`;
         document.getElementById('inspStat2Label').textContent = 'Stacking';
@@ -5084,7 +5245,18 @@
       document.getElementById('inspSpecial').textContent = stats.special;
 
       const targetRow = document.getElementById('inspTargetRow');
-      if (def.isSupportTower) {
+      if (def.isEconomyTower) {
+        targetRow.classList.add('hidden');
+        const miningSite = getMinerTargetObstacle(tower);
+        document.getElementById('inspStat1Label').textContent = 'Credits / Round';
+        document.getElementById('inspDmg').textContent = `+${stats.income} ₹`;
+        document.getElementById('inspStat2Label').textContent = 'Mining Target';
+        document.getElementById('inspRate').textContent = getMiningSiteName(miningSite);
+        document.getElementById('inspStat3Label').textContent = 'Mining Radius';
+        document.getElementById('inspRange').textContent = `${stats.range} px`;
+        document.getElementById('inspFourthStatLabel').textContent = 'Site Status';
+        document.getElementById('inspKills').textContent = miningSite ? 'ACTIVE' : 'NO DEPOSIT';
+      } else if (def.isSupportTower) {
         targetRow.classList.add('hidden');
         document.getElementById('inspStat1Label').textContent = 'Fire-Rate Buff';
         document.getElementById('inspDmg').textContent = `+${Math.round(stats.fireRateBonus * 100)}%`;
@@ -5128,7 +5300,10 @@
       if (!tower) return;
       const def = TOWER_DEFS[tower.type];
       const stats = def.tiers[tower.tier];
-      if (def.isSupportTower) {
+      if (def.isEconomyTower) {
+        const miningSite = getMinerTargetObstacle(tower);
+        document.getElementById('inspKills').textContent = miningSite ? 'ACTIVE' : 'NO DEPOSIT';
+      } else if (def.isSupportTower) {
         document.getElementById('inspKills').textContent = `${tower.linkedTowerCount || 0}`;
       } else {
         document.getElementById('inspKills').textContent = `${tower.kills}`;
