@@ -2542,7 +2542,7 @@
     }
     function getEnemyTacticalText(e){
       if(!e)return '';
-      if(e.type==='droideka')return e.shieldHp<=0?'SHIELD BROKEN — recharging':(e.shieldDisableTimer>0?'SHIELD DISRUPTED — exposed chassis':'DEFLECTOR SHIELD ACTIVE — Ion breaks it fastest');
+      if(e.type==='droideka')return e.shieldPermanentlyBroken||e.shieldHp<=0?'SHIELD PERMANENTLY DESTROYED — exposed chassis':(e.shieldDisableTimer>0?'SHIELD DISRUPTED — temporarily exposed':'DEFLECTOR SHIELD ACTIVE — Ion breaks it fastest');
       if(e.type==='phantom')return e.isCloaked?'STEALTH ACTIVE — Marksman and Ion can track':'STEALTH CYCLING — prepare for cloak';
       if(e.type==='krayt'&&e.bossPhase===2)return e.isBurrowed?'BURROWED — Proton and Mortar can hit its ground position':'SURFACED — prepare for next burrow';
       if(e.type==='interdictor'&&e.bossPhase===2)return e.vortexActive?'GRAVITY VORTEX ACTIVE — only Proton Pod penetrates':'GRAVITY VORTEX RECHARGING — field down';
@@ -2579,14 +2579,22 @@
       if(!Number.isFinite(e.vortexCycleTimer))e.vortexCycleTimer=0;if(!Number.isFinite(e.vortexNoticeTimer))e.vortexNoticeTimer=0;
       if(typeof e.vortexActive!=='boolean')e.vortexActive=false;
       if(!Number.isFinite(e.shieldMax)){const s=d&&d.hp>0?(e.maxHp||e.hp||d.hp)/d.hp:1;e.shieldMax=p.shield?Math.round(p.shield*s):0;}
-      if(!Number.isFinite(e.shieldHp))e.shieldHp=e.shieldMax;if(!Number.isFinite(e.shieldDisableTimer))e.shieldDisableTimer=0;
+      if(!Number.isFinite(e.shieldHp))e.shieldHp=e.shieldMax;
+      if (e.type === 'droideka') {
+        if (typeof e.shieldPermanentlyBroken !== 'boolean') e.shieldPermanentlyBroken = e.shieldHp <= 0;
+        if (e.shieldPermanentlyBroken) {
+          e.shieldHp = 0;
+          e.shieldDisableTimer = 0;
+        }
+      }
+      if(!Number.isFinite(e.shieldDisableTimer))e.shieldDisableTimer=0;
       if(!Number.isFinite(e.cloakClock))e.cloakClock=3.5;if(typeof e.isCloaked!=='boolean')e.isCloaked=false;
       if(!Number.isFinite(e.burrowClock))e.burrowClock=2.8;if(typeof e.isBurrowed!=='boolean')e.isBurrowed=false;
       if(typeof e.deployedTroops!=='boolean')e.deployedTroops=false;return e;
     }
     function updateEnemySpecialMechanics(e,dt){
       ensureEnemyRuntimeFields(e);if(e.vortexNoticeTimer>0)e.vortexNoticeTimer=Math.max(0,e.vortexNoticeTimer-dt);
-      if(e.type==='droideka'&&e.shieldMax>0){if(e.shieldDisableTimer>0)e.shieldDisableTimer=Math.max(0,e.shieldDisableTimer-dt);else if(e.shieldHp<e.shieldMax)e.shieldHp=Math.min(e.shieldMax,e.shieldHp+ENEMY_COMBAT_PROFILES.droideka.shieldRegen*dt);}
+      if(e.type==='droideka'&&e.shieldMax>0&&!e.shieldPermanentlyBroken){if(e.shieldDisableTimer>0)e.shieldDisableTimer=Math.max(0,e.shieldDisableTimer-dt);else if(e.shieldHp<e.shieldMax)e.shieldHp=Math.min(e.shieldMax,e.shieldHp+ENEMY_COMBAT_PROFILES.droideka.shieldRegen*dt);}
       if(e.type==='phantom'){e.cloakClock-=dt;if(e.cloakClock<=0){e.isCloaked=!e.isCloaked;e.cloakClock=e.isCloaked?2.4:3.6;spawnParticles(e.x,e.y,e.isCloaked?'#38bdf8':'#a5f3fc',e.isCloaked?9:8,65);if(e.isCloaked)spawnFloatingText(e.x,e.y-18,'CLOAKED','#7dd3fc');}}
       if(e.type==='interdictor'){
         if(e.bossPhase===1&&e.shieldHp>0){if(e.shieldDisableTimer>0)e.shieldDisableTimer=Math.max(0,e.shieldDisableTimer-dt);else e.shieldHp=Math.min(e.shieldMax,e.shieldHp+ENEMY_COMBAT_PROFILES.interdictor.shieldRegen*dt);}
@@ -3292,7 +3300,7 @@
           return copy;
         });
         const save = {
-          version: 5,
+          version: 6,
           mapIndex: state.mapIndex,
           lives: state.lives,
           credits: state.credits,
@@ -3310,7 +3318,10 @@
           survivalTime: state.survivalTime,
           speedMult: state.speedMult,
           towers: state.towers,
-          enemies
+          enemies,
+          knownIntelTypes: Array.from(intelKnownEnemyTypes),
+          seenBossIntel: Array.from(intelEntrySeen.bosses),
+          seenEnemyIntel: Array.from(intelEntrySeen.enemies)
         };
         window.localStorage.setItem(SAVE_KEY, JSON.stringify(save));
         updateSaveMenuControls();
@@ -3326,12 +3337,21 @@
       } catch (e) {
         save = null;
       }
-      if (!save || ![1, 2, 3, 4, 5].includes(save.version) || !MAPS[save.mapIndex]) {
+      if (!save || ![1, 2, 3, 4, 5, 6].includes(save.version) || !MAPS[save.mapIndex]) {
         updateSaveMenuControls();
         return false;
       }
 
       loadMap(save.mapIndex);
+      if (Array.isArray(save.knownIntelTypes)) {
+        intelKnownEnemyTypes = new Set(save.knownIntelTypes.filter(type => !!ENEMY_DEFS[type]));
+      }
+      if (Array.isArray(save.seenBossIntel)) {
+        intelEntrySeen.bosses = new Set(save.seenBossIntel.filter(type => !!BOSS_INTEL_CONTENT[type]));
+      }
+      if (Array.isArray(save.seenEnemyIntel)) {
+        intelEntrySeen.enemies = new Set(save.seenEnemyIntel.filter(type => !!ENEMY_DEFS[type] && !ENEMY_DEFS[type].isBoss));
+      }
       state.lives = Math.max(0, Number(save.lives) || 0);
       const savedCredits = Math.max(0, Number(save.credits) || 0);
       // Convert legacy balances from the old 350-credit start and inflated payouts.
@@ -3854,7 +3874,7 @@
         const button = bossTabs[i];
         const type = button.dataset.boss;
         const content = BOSS_INTEL_CONTENT[type];
-        const revealed = !!content && imminentBosses.has(type);
+        const revealed = !!content && intelKnownEnemyTypes.has(type);
         const unread = revealed && !intelEntrySeen.bosses.has(type);
         button.disabled = !revealed;
         button.classList.toggle('is-revealed', revealed);
@@ -3875,7 +3895,7 @@
         const button = enemyTabs[i];
         const type = button.dataset.enemy;
         const content = getEnemyIntelContent(type);
-        const revealed = !!content && imminentEnemies.has(type);
+        const revealed = !!content && intelKnownEnemyTypes.has(type);
         const unread = revealed && !intelEntrySeen.enemies.has(type);
         button.disabled = !revealed;
         button.classList.toggle('is-revealed', revealed);
@@ -4569,10 +4589,10 @@
       if(e.type==='interdictor'&&e.bossPhase===2&&e.vortexActive&&tower!=='proton'){spawnVortexDeflection(e,sourceTower);return false;}
       const matchup=sourceTower?getTowerMatchupMultiplier(e.type,tower):1,phase=sourceTower?getBossPhaseMultiplier(e,tower):1,scaled=Math.max(0,amount*Math.min(2.6,matchup*phase));
       if(e.type==='interdictor'&&e.bossPhase===1&&e.shieldHp>0){const ion=tower==='ion';e.shieldHp=Math.max(0,e.shieldHp-amount*matchup*(ion?2.4:0.12));if(ion)e.shieldDisableTimer=Math.max(e.shieldDisableTimer,2.8);spawnParticles(e.x,e.y,ion?'#67e8f9':'#818cf8',ion?9:3,72);if(e.shieldHp<=0){spawnFloatingText(e.x,e.y-e.radius-16,'SHIELD COLLAPSE','#67e8f9');advanceBossPhase(e,2);}return true;}
-      if(e.type==='droideka'&&e.shieldHp>0){const ion=tower==='ion';e.shieldHp=Math.max(0,e.shieldHp-scaled*(ion?2.1:0.62));e.shieldDisableTimer=Math.max(e.shieldDisableTimer,ion?4.2:2.5);spawnParticles(e.x,e.y,ion?'#22d3ee':'#94a3b8',ion?8:3,76);if(e.shieldHp<=0){spawnFloatingText(e.x,e.y-18,'SHIELD BROKEN','#67e8f9');spawnShockwave(e.x,e.y,e.radius+24,'#22d3ee',0.3);}return true;}
+      if(e.type==='droideka'&&e.shieldHp>0&&!e.shieldPermanentlyBroken){const ion=tower==='ion';e.shieldHp=Math.max(0,e.shieldHp-scaled*(ion?2.1:0.62));e.shieldDisableTimer=Math.max(e.shieldDisableTimer,ion?4.2:2.5);spawnParticles(e.x,e.y,ion?'#22d3ee':'#94a3b8',ion?8:3,76);if(e.shieldHp<=0){e.shieldPermanentlyBroken=true;e.shieldDisableTimer=0;spawnFloatingText(e.x,e.y-18,'SHIELD PERMANENTLY DESTROYED','#67e8f9');spawnShockwave(e.x,e.y,e.radius+24,'#22d3ee',0.3);}return true;}
       if(e.type==='phantom'&&tower==='ion'){e.isCloaked=false;e.cloakClock=3.6;}
       e.hp-=Math.max(1,Math.round(scaled));if(e.isBoss)updateBossHealthPhase(e);
-      if(e.hp<=0){e.hp=0;e.dead=true;state.credits+=e.reward;state.totalKills++;if(e.isBoss)state.bossesDefeated++;if(sourceTower)sourceTower.kills++;if(state.inspectedEnemy===e)clearUnitInspection();sound.playExplosion(e.isBoss);if(e.isBoss)triggerShake(0.32,6);spawnParticles(e.x,e.y,e.isMech?'#fbbf24':'#ef4444',e.isBoss?26:12,e.isBoss?180:120);spawnShockwave(e.x,e.y,e.isBoss?72:34,e.isMech?'#38bdf8':'#f87171',0.35);spawnDecal(e.x,e.y,'scorch',0,e.isBoss?1.4:0.75);spawnFloatingText(e.x,e.y-12,'+'+e.reward+' ₹','#fbbf24');updateHUD();}
+      if(e.hp<=0){e.hp=0;e.dead=true;state.credits+=e.reward;state.totalKills++;if(e.isBoss)state.bossesDefeated++;if(sourceTower)sourceTower.kills++;if(state.inspectedEnemy===e)updateInspectedEnemyLiveStats();sound.playExplosion(e.isBoss);if(e.isBoss)triggerShake(0.32,6);spawnParticles(e.x,e.y,e.isMech?'#fbbf24':'#ef4444',e.isBoss?26:12,e.isBoss?180:120);spawnShockwave(e.x,e.y,e.isBoss?72:34,e.isMech?'#38bdf8':'#f87171',0.35);spawnDecal(e.x,e.y,'scorch',0,e.isBoss?1.4:0.75);spawnFloatingText(e.x,e.y-12,'+'+e.reward+' ₹','#fbbf24');updateHUD();}
       return true;
     }
 
@@ -4891,7 +4911,7 @@
         if (e.wpIndex >= routeWps.length) {
           e.dead = true;
           if (state.inspectedEnemy === e) {
-            clearUnitInspection();
+            updateInspectedEnemyLiveStats();
           }
           const breachDmg = e.isBoss ? 5 : 1;
           state.lives = Math.max(0, state.lives - breachDmg);
@@ -6011,13 +6031,42 @@
     }
 
     function updateInspectedEnemyLiveStats() {
-      const e=state.inspectedEnemy;if(!e||e.dead||e.hp<=0){clearUnitInspection();return;}
-      ensureEnemyRuntimeFields(e);const hp=Math.max(0,Math.ceil(e.hp)),pct=Math.max(0,Math.min(100,(e.hp/e.maxHp)*100));
-      document.getElementById('enemyInspHpText').textContent=hp+' / '+e.maxHp;document.getElementById('enemyInspHpFill').style.width=pct+'%';
-      const profile=ENEMY_COMBAT_PROFILES[e.type]||{};document.getElementById('enemyInspArmor').textContent=profile.defenseText||ENEMY_DEFS[e.type].armorInfo;
-      document.getElementById('enemyInspSpecial').textContent=getEnemyTacticalText(e);document.getElementById('enemyInspCounters').textContent=profile.counters||'Inspect the current phase for counter requirements';
-      const box=document.getElementById('enemyShieldBlock'),show=e.type==='droideka'||(e.type==='interdictor'&&e.bossPhase===1);box.classList.toggle('hidden',!show);
-      if(show){const max=Math.max(1,e.shieldMax||1),current=Math.max(0,Math.ceil(e.shieldHp||0));document.getElementById('enemyShieldText').textContent=current+' / '+Math.ceil(max);document.getElementById('enemyShieldFill').style.width=Math.max(0,Math.min(100,current/max*100))+'%';document.getElementById('enemyShieldFill').style.background=current>0?'linear-gradient(90deg,#2563eb,#a78bfa)':'linear-gradient(90deg,#334155,#475569)';}
+      const e = state.inspectedEnemy;
+      if (!e) return;
+
+      ensureEnemyRuntimeFields(e);
+      const def = ENEMY_DEFS[e.type];
+      const defeated = e.hp <= 0;
+      const terminal = !!e.dead || defeated;
+      const hp = Math.max(0, Math.ceil(e.hp || 0));
+      const maxHp = Math.max(1, Math.ceil(e.maxHp || def.hp));
+      const pct = defeated ? 0 : Math.max(0, Math.min(100, (e.hp / maxHp) * 100));
+
+      document.getElementById('enemyInspHpText').textContent = defeated
+        ? '0 / ' + maxHp + ' — DEFEATED'
+        : hp + ' / ' + maxHp + (terminal ? ' — BREACHED' : '');
+      document.getElementById('enemyInspHpFill').style.width = pct + '%';
+
+      const profile = ENEMY_COMBAT_PROFILES[e.type] || {};
+      document.getElementById('enemyInspArmor').textContent = profile.defenseText || def.armorInfo;
+      document.getElementById('enemyInspSpecial').textContent = terminal
+        ? (defeated ? 'TARGET DESTROYED — INSPECTOR LOCKED UNTIL CLEARED' : 'TARGET BREACHED — INSPECTOR LOCKED UNTIL CLEARED')
+        : getEnemyTacticalText(e);
+      document.getElementById('enemyInspCounters').textContent = profile.counters || 'Inspect the current phase for counter requirements';
+
+      const box = document.getElementById('enemyShieldBlock');
+      const show = e.type === 'droideka' || (e.type === 'interdictor' && e.bossPhase === 1);
+      box.classList.toggle('hidden', !show);
+      if (show) {
+        const max = Math.max(1, e.shieldMax || 1);
+        const current = Math.max(0, Math.ceil(e.shieldHp || 0));
+        const broken = e.type === 'droideka' && e.shieldPermanentlyBroken;
+        document.getElementById('enemyShieldText').textContent = current + ' / ' + Math.ceil(max) + (broken ? ' — DESTROYED' : '');
+        document.getElementById('enemyShieldFill').style.width = Math.max(0, Math.min(100, current / max * 100)) + '%';
+        document.getElementById('enemyShieldFill').style.background = current > 0
+          ? 'linear-gradient(90deg,#2563eb,#a78bfa)'
+          : 'linear-gradient(90deg,#334155,#475569)';
+      }
     }
 
     function upgradeInspectedTower() {
