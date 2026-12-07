@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="dk_bronze_grad" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#e09f5a"/>
+      <stop offset="48%" stop-color="#a86432"/>
+      <stop offset="100%" stop-color="#5c3317"/>
+    </linearGradient>
+    <linearGradient id="dk_dark_metal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#64748b"/>
+      <stop offset="55%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="128" cy="133" rx="50" ry="50" fill="#050811" opacity="0.4"/>
+  <g stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round">
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="-14 112 124; 12 112 124; -14 112 124" dur="0.72s" repeatCount="indefinite"/>
+      <path d="M 108 122 L 86 114 L 83 121 L 105 130 Z" fill="url(#dk_dark_metal)"/>
+    </g>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="-12 144 124; 14 144 124; -12 144 124" dur="0.72s" repeatCount="indefinite"/>
+      <path d="M 148 122 L 170 114 L 173 121 L 151 130 Z" fill="url(#dk_dark_metal)"/>
+    </g>
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0 -5; 0 6; 0 -5" dur="0.72s" repeatCount="indefinite"/>
+      <path d="M 123 148 L 123 171 L 133 171 L 133 148 Z" fill="url(#dk_dark_metal)"/>
+    </g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="rotate" values="-4 128 128; 4 128 128; -4 128 128" dur="0.72s" repeatCount="indefinite"/>
+    <g stroke="#0f172a" stroke-width="1.9" stroke-linejoin="round">
+      <path d="M 103 114 C 95 103, 97 92, 106 88 C 111 94, 111 104, 112 114 Z" fill="url(#dk_bronze_grad)"/>
+      <path d="M 153 114 C 161 103, 159 92, 150 88 C 145 94, 145 104, 144 114 Z" fill="url(#dk_bronze_grad)"/>
+    </g>
+    <g stroke="#0f172a" stroke-width="2" stroke-linejoin="round">
+      <path d="M 116 105 C 94 107, 86 128, 95 149 C 102 162, 115 166, 122 162 C 113 148, 112 122, 116 105 Z" fill="url(#dk_bronze_grad)"/>
+      <path d="M 140 105 C 162 107, 170 128, 161 149 C 154 162, 141 166, 134 162 C 143 148, 144 122, 140 105 Z" fill="url(#dk_bronze_grad)"/>
+      <path d="M 94 124 L 111 126" stroke="#3e1f0d" stroke-width="1.5"/>
+      <path d="M 94 139 L 112 138" stroke="#3e1f0d" stroke-width="1.5"/>
+      <path d="M 162 124 L 145 126" stroke="#3e1f0d" stroke-width="1.5"/>
+      <path d="M 162 139 L 144 138" stroke="#3e1f0d" stroke-width="1.5"/>
+      <rect x="116" y="106" width="24" height="54" rx="10" fill="url(#dk_dark_metal)"/>
+      <rect x="120" y="114" width="16" height="12" rx="3" fill="url(#dk_bronze_grad)"/>
+      <rect x="120" y="130" width="16" height="12" rx="3" fill="url(#dk_bronze_grad)"/>
+      <rect x="121" y="146" width="14" height="10" rx="3" fill="url(#dk_bronze_grad)"/>
+    </g>
+    <g stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round">
+      <path d="M 122 108 L 120 86 C 120 81, 136 81, 136 86 L 134 108 Z" fill="url(#dk_bronze_grad)"/>
+      <circle cx="128" cy="84" r="2.2" fill="#ef4444" stroke="none"/>
+      <circle cx="122.5" cy="87" r="1.8" fill="#ef4444" stroke="none"/>
+      <circle cx="133.5" cy="87" r="1.8" fill="#ef4444" stroke="none"/>
+    </g>
+  </g>
+</svg>

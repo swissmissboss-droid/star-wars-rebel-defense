@@ -1667,7 +1667,7 @@
         <span class="font-display ability-bar-label">Command Link Active</span>
       </div>
 
-      <div class="ability-hint-text">Click unit on map to inspect • [1–8] Select Turret • [ESC] Clear Selection</div>
+      <div class="ability-hint-text">Click unit to inspect • [1–8] Select Turret • Type BOSS HELP for test codes</div>
 
       <div class="wave-control-group" aria-label="Wave controls">
         <button id="btnSpeed" class="holo-btn hud-btn tabular-nums" title="Toggle Simulation Speed">1x</button>
@@ -2395,7 +2395,7 @@
     }
     function getEnemyTacticalText(e){
       if(!e)return '';
-      if(e.type==='droideka')return e.shieldHp>0?'DEFLECTOR SHIELD ACTIVE — Ion breaks it fastest':(e.shieldDisableTimer>0?'SHIELD DISRUPTED — exposed chassis':'SHIELD RECHARGING');
+      if(e.type==='droideka')return e.shieldHp<=0?'SHIELD BROKEN — recharging':(e.shieldDisableTimer>0?'SHIELD DISRUPTED — exposed chassis':'DEFLECTOR SHIELD ACTIVE — Ion breaks it fastest');
       if(e.type==='phantom')return e.isCloaked?'STEALTH ACTIVE — Marksman and Ion can track':'STEALTH CYCLING — prepare for cloak';
       if(e.type==='krayt'&&e.bossPhase===2)return e.isBurrowed?'BURROWED — Proton and Mortar can hit its ground position':'SURFACED — prepare for next burrow';
       if(e.type==='interdictor'&&e.bossPhase===2)return e.vortexActive?'GRAVITY VORTEX ACTIVE — only Proton Pod penetrates':'GRAVITY VORTEX RECHARGING — field down';
@@ -2417,7 +2417,7 @@
       if(!e||!e.isBoss||n<=(e.bossPhase||1))return;e.bossPhase=n;e.phaseTimer=0;
       if(e.type==='interdictor'){e.vortexActive=n===2;if(n===2){e.vortexCycleTimer=0;e.vortexNoticeTimer=0;}}
       if(e.type==='krayt'&&n===2){e.burrowClock=2.8;e.isBurrowed=false;}
-      if(e.type==='mtt'&&n===2&&!e.deployedTroops){e.deployedTroops=true;for(const type of ['sentry','sentry','scout']){spawnEnemy({type,hpScale:0.9,rewardMult:0.65});state.waveTotalEnemies++;state.waveSpawnedEnemies++;}updateWaveProgressHUD();}
+      if(e.type==='mtt'&&n===2&&!e.deployedTroops){e.deployedTroops=true;for(const type of ['sentry','sentry','scout']){spawnEnemy({type,hpScale:0.9,rewardMult:0.65,testSpawn:!!e.testSpawn});state.waveTotalEnemies++;state.waveSpawnedEnemies++;}updateWaveProgressHUD();}
       const label=getBossPhaseName(e),c=(e.type==='rancor'||e.type==='krayt')?'#f97316':'#a78bfa';
       spawnShockwave(e.x,e.y,e.radius+62,c,0.55);spawnParticles(e.x,e.y,c,16,105);spawnFloatingText(e.x,e.y-e.radius-16,'PHASE '+n,c);
       if(state.screen==='playing')showBanner(e.name.toUpperCase()+' — PHASE '+n+': '+label.toUpperCase());
@@ -2691,7 +2691,8 @@
         art.alt = '';
         art.draggable = false;
         art.decoding = 'async';
-        const filename = ENEMY_SPRITE_FILES[enemy.type];
+        const filename = enemy.type === 'droideka' && enemy.shieldHp <= 0
+          ? 'droideka_unshielded.svg' : ENEMY_SPRITE_FILES[enemy.type];
         if (filename) art.src = 'assets/enemies/' + filename;
         node.appendChild(art);
 
@@ -2703,8 +2704,15 @@
         node.appendChild(health);
 
         enemySpriteLayer.appendChild(node);
-        entry = { node, art, health, healthFill };
+        entry = { node, art, health, healthFill, spriteFilename: filename };
         enemySpriteNodes.set(id, entry);
+      }
+
+      const desiredSpriteFilename = enemy.type === 'droideka' && enemy.shieldHp <= 0
+        ? 'droideka_unshielded.svg' : ENEMY_SPRITE_FILES[enemy.type];
+      if (desiredSpriteFilename && entry.spriteFilename !== desiredSpriteFilename) {
+        entry.spriteFilename = desiredSpriteFilename;
+        entry.art.src = 'assets/enemies/' + desiredSpriteFilename;
       }
 
       const cssSize = spriteSize * enemySpriteCssScale;
@@ -3632,7 +3640,7 @@
     }
 
     function spawnEnemy(spawnEntry) {
-      const { type, hpScale, rewardMult = 1 } = spawnEntry;
+      const { type, hpScale, rewardMult = 1, testSpawn = false } = spawnEntry;
       const def = ENEMY_DEFS[type];
       const combatProfile = ENEMY_COMBAT_PROFILES[type] || {};
       const scaledShield = combatProfile.shield ? Math.round(combatProfile.shield * (Number.isFinite(hpScale) ? hpScale : 1)) : 0;
@@ -3642,7 +3650,7 @@
       const start = waypoints[0];
       const rawMaxHp = Math.round(def.hp * hpScale);
       const maxHp = Number.isFinite(rawMaxHp) && rawMaxHp > 0 ? rawMaxHp : def.hp;
-      const reward = Math.max(1, Math.round(def.reward * rewardMult));
+      const reward = testSpawn ? 0 : Math.max(1, Math.round(def.reward * rewardMult));
 
       state.enemies.push({
         id: Math.random().toString(36).slice(2),
@@ -3669,8 +3677,77 @@
         walkPhase: Math.random() * Math.PI * 2,
         bossPhase:1,phaseTimer:0,vortexCycleTimer:0,vortexNoticeTimer:0,vortexActive:false,
         shieldMax:scaledShield,shieldHp:scaledShield,shieldDisableTimer:0,cloakClock:3.5,isCloaked:false,burrowClock:2.8,isBurrowed:false,deployedTroops:false,
+        testSpawn,
         dead: false
       });
+    }
+
+    // Keyboard test codes: BOSS ATAT, BOSS MTT, BOSS RANCOR,
+    // BOSS INTERDICTOR, BOSS KRAYT, BOSS ALL, and BOSS HELP.
+    const BOSS_TEST_TYPES = ['atat','mtt','rancor','interdictor','krayt'];
+
+    function spawnBossForTesting(type, progressFraction = 0) {
+      const def = ENEMY_DEFS[type];
+      if (!def || !def.isBoss || state.screen !== 'playing' || !state.currentMap) return false;
+
+      const beforeCount = state.enemies.length;
+      spawnEnemy({ type, hpScale: 1, rewardMult: 1, testSpawn: true });
+      const boss = state.enemies[beforeCount];
+      if (!boss) return false;
+
+      // Spread the all-boss test across the route so that the sprites and
+      // health bars don't sit directly on top of each other at the entrance.
+      if (progressFraction > 0 && boss.waypoints.length > 2) {
+        const last = boss.waypoints.length - 1;
+        const pointIndex = Math.max(0, Math.min(last - 1, Math.floor(last * progressFraction)));
+        let travelled = 0;
+        for (let i = 1; i <= pointIndex; i++) {
+          const a = boss.waypoints[i - 1];
+          const b = boss.waypoints[i];
+          travelled += Math.hypot(b.x - a.x, b.y - a.y);
+        }
+        boss.x = boss.waypoints[pointIndex].x;
+        boss.y = boss.waypoints[pointIndex].y;
+        boss.wpIndex = pointIndex + 1;
+        boss.distanceTraveled = travelled;
+      }
+
+      if (state.waveActive) {
+        state.waveTotalEnemies += 1;
+        state.waveSpawnedEnemies += 1;
+      }
+      updateWaveProgressHUD();
+      showBanner('BOSS TEST SPAWNED: ' + def.name.toUpperCase() + ' — NO TEST BOUNTY');
+      saveGameProgress();
+      return true;
+    }
+
+    function executeBossTestCommand(rawCommand) {
+      const command = String(rawCommand || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      if (command === 'boss help') {
+        showBanner('TEST CODES: BOSS ATAT / MTT / RANCOR / INTERDICTOR / KRAYT / ALL');
+        return true;
+      }
+
+      const match = command.match(/^boss\s+(atat|mtt|rancor|interdictor|krayt)$/);
+      if (match) {
+        if (!spawnBossForTesting(match[1])) showBanner('SELECT A PLANETARY SECTOR BEFORE SPAWNING A BOSS');
+        return true;
+      }
+
+      if (command === 'boss all') {
+        if (state.screen !== 'playing' || !state.currentMap) {
+          showBanner('SELECT A PLANETARY SECTOR BEFORE SPAWNING BOSSES');
+          return true;
+        }
+        const startFractions = [0.04, 0.13, 0.22, 0.31, 0.40];
+        for (let i = 0; i < BOSS_TEST_TYPES.length; i++) {
+          spawnBossForTesting(BOSS_TEST_TYPES[i], startFractions[i]);
+        }
+        showBanner('ALL FIVE BOSS TEST UNITS DEPLOYED');
+        return true;
+      }
+      return false;
     }
 
     // =========================================================================
@@ -5954,14 +6031,38 @@
 
     drawerBackdropEl.addEventListener('click', closeMobileDrawers);
 
-    // Keyboard Shortcuts (Guarded Behind Modals)
+    // Keyboard shortcuts and typed boss-test command codes.
+    let bossCommandBuffer = '';
+    let lastBossCommandKeyAt = 0;
     window.addEventListener('keydown', e => {
       if (state.screen !== 'playing') return;
+      const tag = e.target && e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable)) return;
+
+      if (e.key === 'Enter') {
+        const command = bossCommandBuffer.trim().toLowerCase().replace(/\s+/g, ' ');
+        bossCommandBuffer = '';
+        if (executeBossTestCommand(command)) {
+          e.preventDefault();
+          return;
+        }
+      } else if (e.key === 'Backspace') {
+        bossCommandBuffer = bossCommandBuffer.slice(0, -1);
+      } else if (e.key.length === 1 && /[a-z ]/i.test(e.key)) {
+        const now = Date.now();
+        if (now - lastBossCommandKeyAt > 3500) bossCommandBuffer = '';
+        bossCommandBuffer = (bossCommandBuffer + e.key.toLowerCase()).slice(-40);
+        lastBossCommandKeyAt = now;
+      } else if (e.key.length === 1) {
+        bossCommandBuffer = '';
+      }
+
       const towerKeys = Object.keys(TOWER_DEFS);
       const num = parseInt(e.key, 10);
       if (num >= 1 && num <= towerKeys.length) {
         selectTowerCard(towerKeys[num - 1]);
       } else if (e.key === 'Escape') {
+        bossCommandBuffer = '';
         clearUnitInspection();
         closeMobileDrawers();
       }
