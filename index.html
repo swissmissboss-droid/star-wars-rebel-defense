@@ -978,12 +978,23 @@
     }
 
     .tower-card-title {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: #f1f5f9;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      display:flex; align-items:center; gap:0.3rem; min-width:0; flex:1 1 auto;
+      font-size:0.8rem; font-weight:700; color:#f1f5f9;
+    }
+    .tower-card-name { min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+    .tower-intel-indicator {
+      display:inline-flex; flex:0 0 auto; align-items:center; justify-content:center;
+      width:0.88rem; height:0.88rem; border-radius:50%; background:#facc15; color:#422006;
+      box-shadow:0 0 9px rgba(250,204,21,0.72); font-size:0.62rem; font-weight:1000;
+      line-height:1; animation:intelNoticePulse 1.25s ease-in-out infinite;
+    }
+    @keyframes intelNoticePulse {
+      0%, 100% { box-shadow:0 0 4px rgba(250,204,21,0.38); transform:scale(1); }
+      50% { box-shadow:0 0 11px rgba(250,204,21,0.85); transform:scale(1.08); }
+    }
+    .inspector-upcoming-note {
+      border-color:rgba(250,204,21,0.48); background:rgba(66,40,5,0.32);
+      color:#fef3c7; font-size:0.72rem; line-height:1.42;
     }
 
     .tower-card-cost {
@@ -1038,6 +1049,25 @@
     .boss-intel-heading { display:flex; flex:0 0 7.2rem; flex-direction:column; gap:0.08rem; }
     .boss-intel-kicker { color:#fbbf24; font-size:0.55rem; font-weight:800; letter-spacing:0.13em; text-transform:uppercase; }
     .boss-intel-label { color:#67e8f9; font-size:0.76rem; font-weight:900; letter-spacing:0.09em; }
+    .boss-intel-folders {
+      display:flex; flex:0 0 6.7rem; flex-direction:column; gap:0.2rem; min-width:0;
+    }
+    .boss-intel-folder-button {
+      display:flex; align-items:center; justify-content:space-between; min-height:1.2rem;
+      padding:0.12rem 0.38rem; border-radius:0.32rem; font-size:0.62rem; letter-spacing:0.08em;
+    }
+    .boss-intel-folder-button.is-active {
+      border-color:#22d3ee; color:#cffafe; background:rgba(8,47,73,0.7);
+      box-shadow:inset 0 0 8px rgba(34,211,238,0.09);
+    }
+    .intel-folder-alert, .intel-tab-alert {
+      display:inline-flex; flex:0 0 auto; align-items:center; justify-content:center;
+      width:0.78rem; height:0.78rem; border-radius:50%; background:#facc15; color:#422006;
+      font-size:0.56rem; font-weight:1000; line-height:1;
+      box-shadow:0 0 8px rgba(250,204,21,0.68);
+      animation:intelNoticePulse 1.25s ease-in-out infinite;
+    }
+    .boss-intel-tabs.enemy-intel-tabs { grid-template-columns:repeat(6,minmax(0,1fr)); }
     .boss-intel-tabs { display:grid; flex:1 1 auto; grid-template-columns:repeat(5,minmax(0,1fr)); gap:0.34rem; min-width:0; }
     .boss-intel-tab {
       display:flex; align-items:center; justify-content:center; gap:0.36rem;
@@ -1059,6 +1089,8 @@
     }
     .boss-tab-index { color:#94a3b8; font-size:0.59rem; font-weight:800; opacity:0.8; }
     .boss-tab-name { overflow:hidden; text-overflow:ellipsis; }
+    .boss-intel-tab.is-unread { border-color:rgba(250,204,21,0.62); }
+
     .boss-intel-detail {
       position:absolute; left:0.75rem; bottom:calc(100% + 0.48rem); z-index:32;
       width:min(470px,calc(100vw - 1.5rem)); max-height:min(46vh,340px);
@@ -1436,6 +1468,8 @@
       .ability-footer { gap:0.3rem; padding:0.34rem 0.48rem; }
       .ability-footer-meta { width:100%; gap:0.35rem; }
       .boss-intel-heading { flex-basis:5.6rem; }
+      .boss-intel-folders { flex-basis:5.7rem; }
+      .boss-intel-folder-button { padding:0.1rem 0.28rem; font-size:0.57rem; }
       .boss-intel-kicker { font-size:0.48rem; }
       .boss-intel-label { font-size:0.66rem; }
       .boss-intel-tab { gap:0.22rem; padding:0.18rem 0.24rem; font-size:0.65rem; }
@@ -1465,6 +1499,9 @@
       .stat-val { font-size:0.8rem; }
       .boss-intel-row { gap:0.35rem; }
       .boss-intel-heading { flex-basis:4.25rem; }
+      .boss-intel-folders { flex-basis:5.35rem; }
+      .boss-intel-folder-button { font-size:0.53rem; padding:0.08rem 0.22rem; }
+      .intel-folder-alert { width:0.62rem; height:0.62rem; font-size:0.48rem; }
       .boss-intel-kicker, .boss-tab-index { display:none; }
       .boss-intel-label { font-size:0.6rem; letter-spacing:0.035em; }
       .boss-intel-tabs {
@@ -1604,6 +1641,7 @@
             </div>
 
             <div id="inspMatchups" class="unit-description inspector-matchup-note">Tower specialty and counters</div>
+            <div id="inspUpcomingIntel" class="unit-description inspector-upcoming-note">Upcoming wave matchup briefing</div>
 
             <!-- Live Placed-Tower Controls -->
             <div id="inspLiveControls" class="unit-detail-card">
@@ -1724,21 +1762,37 @@
       <div class="boss-intel-row">
         <div class="boss-intel-heading">
           <span class="boss-intel-kicker">High Command</span>
-          <span class="font-display boss-intel-label">BOSS INTEL</span>
+          <span class="font-display boss-intel-label">TACTICAL INTEL</span>
+        </div>
+        <div id="intelFolderButtons" class="boss-intel-folders" role="group" aria-label="Intel folders">
+          <button type="button" class="holo-btn boss-intel-folder-button is-active" data-intel-folder="bosses" aria-pressed="true">
+            <span>BOSSES</span><span id="bossIntelFolderIndicator" class="intel-folder-alert hidden" aria-label="New boss intel">!</span>
+          </button>
+          <button type="button" class="holo-btn boss-intel-folder-button" data-intel-folder="enemies" aria-pressed="false">
+            <span>ENEMIES</span><span id="enemyIntelFolderIndicator" class="intel-folder-alert hidden" aria-label="New enemy intel">!</span>
+          </button>
         </div>
         <div id="bossIntelTabs" class="boss-intel-tabs" role="tablist" aria-label="Boss intel">
-          <button type="button" class="holo-btn boss-intel-tab" data-boss="atat" role="tab" aria-selected="false" aria-controls="bossIntelDetail" aria-label="Unknown boss intel" disabled><span class="boss-tab-index">01</span><span class="boss-tab-name">?????</span></button>
-          <button type="button" class="holo-btn boss-intel-tab" data-boss="mtt" role="tab" aria-selected="false" aria-controls="bossIntelDetail" aria-label="Unknown boss intel" disabled><span class="boss-tab-index">02</span><span class="boss-tab-name">?????</span></button>
-          <button type="button" class="holo-btn boss-intel-tab" data-boss="rancor" role="tab" aria-selected="false" aria-controls="bossIntelDetail" aria-label="Unknown boss intel" disabled><span class="boss-tab-index">03</span><span class="boss-tab-name">?????</span></button>
-          <button type="button" class="holo-btn boss-intel-tab" data-boss="interdictor" role="tab" aria-selected="false" aria-controls="bossIntelDetail" aria-label="Unknown boss intel" disabled><span class="boss-tab-index">04</span><span class="boss-tab-name">?????</span></button>
-          <button type="button" class="holo-btn boss-intel-tab" data-boss="krayt" role="tab" aria-selected="false" aria-controls="bossIntelDetail" aria-label="Unknown boss intel" disabled><span class="boss-tab-index">05</span><span class="boss-tab-name">?????</span></button>
+          <button type="button" class="holo-btn boss-intel-tab" data-boss="atat" role="tab" aria-selected="false" aria-controls="bossIntelDetail" aria-label="Unknown boss intel" disabled><span class="boss-tab-index">01</span><span class="boss-tab-name">?????</span><span class="intel-tab-alert hidden" aria-hidden="true">!</span></button>
+          <button type="button" class="holo-btn boss-intel-tab" data-boss="mtt" role="tab" aria-selected="false" aria-controls="bossIntelDetail" aria-label="Unknown boss intel" disabled><span class="boss-tab-index">02</span><span class="boss-tab-name">?????</span><span class="intel-tab-alert hidden" aria-hidden="true">!</span></button>
+          <button type="button" class="holo-btn boss-intel-tab" data-boss="rancor" role="tab" aria-selected="false" aria-controls="bossIntelDetail" aria-label="Unknown boss intel" disabled><span class="boss-tab-index">03</span><span class="boss-tab-name">?????</span><span class="intel-tab-alert hidden" aria-hidden="true">!</span></button>
+          <button type="button" class="holo-btn boss-intel-tab" data-boss="interdictor" role="tab" aria-selected="false" aria-controls="bossIntelDetail" aria-label="Unknown boss intel" disabled><span class="boss-tab-index">04</span><span class="boss-tab-name">?????</span><span class="intel-tab-alert hidden" aria-hidden="true">!</span></button>
+          <button type="button" class="holo-btn boss-intel-tab" data-boss="krayt" role="tab" aria-selected="false" aria-controls="bossIntelDetail" aria-label="Unknown boss intel" disabled><span class="boss-tab-index">05</span><span class="boss-tab-name">?????</span><span class="intel-tab-alert hidden" aria-hidden="true">!</span></button>
+        </div>
+        <div id="enemyIntelTabs" class="boss-intel-tabs enemy-intel-tabs hidden" role="tablist" aria-label="Enemy intel">
+          <button type="button" class="holo-btn boss-intel-tab enemy-intel-tab" data-enemy="sentry" role="tab" aria-selected="false" aria-controls="bossIntelDetail" aria-label="Unknown enemy intel" disabled><span class="boss-tab-index">01</span><span class="boss-tab-name">?????</span><span class="intel-tab-alert hidden" aria-hidden="true">!</span></button>
+          <button type="button" class="holo-btn boss-intel-tab enemy-intel-tab" data-enemy="scout" role="tab" aria-selected="false" aria-controls="bossIntelDetail" aria-label="Unknown enemy intel" disabled><span class="boss-tab-index">02</span><span class="boss-tab-name">?????</span><span class="intel-tab-alert hidden" aria-hidden="true">!</span></button>
+          <button type="button" class="holo-btn boss-intel-tab enemy-intel-tab" data-enemy="droideka" role="tab" aria-selected="false" aria-controls="bossIntelDetail" aria-label="Unknown enemy intel" disabled><span class="boss-tab-index">03</span><span class="boss-tab-name">?????</span><span class="intel-tab-alert hidden" aria-hidden="true">!</span></button>
+          <button type="button" class="holo-btn boss-intel-tab enemy-intel-tab" data-enemy="death" role="tab" aria-selected="false" aria-controls="bossIntelDetail" aria-label="Unknown enemy intel" disabled><span class="boss-tab-index">04</span><span class="boss-tab-name">?????</span><span class="intel-tab-alert hidden" aria-hidden="true">!</span></button>
+          <button type="button" class="holo-btn boss-intel-tab enemy-intel-tab" data-enemy="atst" role="tab" aria-selected="false" aria-controls="bossIntelDetail" aria-label="Unknown enemy intel" disabled><span class="boss-tab-index">05</span><span class="boss-tab-name">?????</span><span class="intel-tab-alert hidden" aria-hidden="true">!</span></button>
+          <button type="button" class="holo-btn boss-intel-tab enemy-intel-tab" data-enemy="phantom" role="tab" aria-selected="false" aria-controls="bossIntelDetail" aria-label="Unknown enemy intel" disabled><span class="boss-tab-index">06</span><span class="boss-tab-name">?????</span><span class="intel-tab-alert hidden" aria-hidden="true">!</span></button>
         </div>
       </div>
 
       <div id="bossIntelDetail" class="holo-panel boss-intel-detail hidden" role="tabpanel" aria-live="polite">
         <div class="boss-intel-detail-head">
           <div>
-            <div class="boss-intel-detail-kicker">Imminent Boss Intel</div>
+            <div id="bossIntelDetailKicker" class="boss-intel-detail-kicker">Imminent Boss Intel</div>
             <h2 id="bossIntelTitle" class="boss-intel-detail-title">BOSS</h2>
           </div>
           <button id="btnCloseBossIntel" type="button" class="holo-btn boss-intel-close" aria-label="Close boss intel">✕</button>
@@ -1746,11 +1800,11 @@
         <p id="bossIntelSummary" class="boss-intel-summary"></p>
         <div class="boss-intel-detail-grid">
           <section class="boss-intel-detail-card">
-            <h3>Primary Counters</h3>
+            <h3 id="bossIntelCountersHeading">Primary Counters</h3>
             <p id="bossIntelCounters"></p>
           </section>
           <section class="boss-intel-detail-card">
-            <h3>Phase Strategy</h3>
+            <h3 id="bossIntelPlanHeading">Phase Strategy</h3>
             <p id="bossIntelPlan"></p>
           </section>
         </div>
@@ -3371,6 +3425,7 @@
       state.lives = 20;
       state.credits = 100;
       state.wave = -1;
+      resetTacticalIntel();
       state.newRecordReached = false;
       state.waveActive = false;
       state.waveTotalEnemies = 0;
@@ -3583,79 +3638,236 @@
       }
     };
 
-    let activeBossIntelTab = null;
+    let activeIntelFolder = 'bosses';
+    let activeIntelEntry = null;
+    let intelTargetWave = null;
+    let intelUpcomingEnemyTypes = [];
+    let intelNewEnemyTypes = [];
+    let intelKnownEnemyTypes = new Set();
+    let intelEntrySeen = { bosses: new Set(), enemies: new Set() };
+    let towerIntelNeedsReview = new Set();
 
-    function getBossTypesForWave(waveNum) {
-      const bosses = [];
-      if (!Number.isFinite(waveNum) || waveNum <= 0) return bosses;
-
-      // Handcrafted introduction: AT-AT sightings begin at Wave 10; the
-      // Rancor joins it on Wave 15.
-      if (waveNum <= 15) {
-        if (waveNum === 10 || waveNum === 13 || waveNum === 14) bosses.push('atat');
-        if (waveNum === 15) bosses.push('atat', 'rancor');
-        return bosses;
-      }
-
-      const is100 = waveNum % 100 === 0;
-      const is50 = waveNum % 50 === 0;
-      const is25 = waveNum % 25 === 0;
-      const is20 = waveNum % 20 === 0;
-      const is10 = waveNum % 10 === 0;
-
-      if (is100) bosses.push('rancor', 'interdictor', 'krayt');
-      else if (is50) bosses.push('krayt', 'interdictor');
-      else if (is25) bosses.push('interdictor', 'rancor');
-      else if (is20) bosses.push('mtt');
-      else if (is10) bosses.push('atat');
-      else if (waveNum >= 35 && waveNum % 7 === 0) bosses.push('atat');
-
-      // The MTT also appears on 15-wave intervals from Wave 30 onward.
-      if (waveNum >= 30 && waveNum % 15 === 0 && !bosses.includes('mtt')) bosses.push('mtt');
-      return bosses;
+    function resetTacticalIntel() {
+      activeIntelFolder = 'bosses';
+      activeIntelEntry = null;
+      intelTargetWave = null;
+      intelUpcomingEnemyTypes = [];
+      intelNewEnemyTypes = [];
+      intelKnownEnemyTypes = new Set();
+      intelEntrySeen = { bosses: new Set(), enemies: new Set() };
+      towerIntelNeedsReview = new Set();
     }
 
-    function updateBossIntelSelection() {
-      const tabs = document.querySelectorAll('#bossIntelTabs .boss-intel-tab');
-      for (let i = 0; i < tabs.length; i++) {
-        const selected = tabs[i].dataset.boss === activeBossIntelTab;
-        tabs[i].classList.toggle('is-active', selected);
-        tabs[i].setAttribute('aria-selected', selected ? 'true' : 'false');
+    function getEnemyIntelContent(type) {
+      const def = ENEMY_DEFS[type];
+      if (!def || def.isBoss) return null;
+      const profile = ENEMY_COMBAT_PROFILES[type] || {};
+      const matchup = TOWER_MATCHUPS[type] || {};
+      const strong = [];
+      const weak = [];
+      for (const towerType of Object.keys(TOWER_DEFS)) {
+        const towerDef = TOWER_DEFS[towerType];
+        if (!towerDef || towerDef.isEconomyTower || towerDef.isSupportTower) continue;
+        const multiplier = Number.isFinite(matchup[towerType]) ? matchup[towerType] : 1;
+        if (multiplier >= 1.3) strong.push(towerDef.name + ' (' + multiplier.toFixed(2) + 'x)');
+        else if (multiplier <= 0.6) weak.push(towerDef.name + ' (' + multiplier.toFixed(2) + 'x)');
+      }
+      const matchupText = [];
+      matchupText.push(strong.length ? 'STRONG MATCHUPS: ' + strong.join(' · ') : 'STRONG MATCHUPS: none rated');
+      matchupText.push(weak.length ? 'LOW DAMAGE: ' + weak.join(' · ') : 'LOW DAMAGE: none rated');
+      return {
+        shortName: def.name.toUpperCase(),
+        name: def.name,
+        summary: def.unitClass + '. ' + def.description,
+        counters: matchupText.join(' | '),
+        plan: (profile.defenseText || def.armorInfo) + '. ' + def.armorInfo + '. Behavior: ' + def.specialInfo + '. Recommended counters: ' + (profile.counters || 'Use towers with strong matchup ratings.')
+      };
+    }
+
+    function getTowerUpcomingMatchups(towerType, enemyTypes) {
+      const strong = [];
+      const weak = [];
+      const def = TOWER_DEFS[towerType];
+      if (!def || def.isEconomyTower || def.isSupportTower) return { strong, weak };
+      for (const enemyType of enemyTypes || []) {
+        const enemy = ENEMY_DEFS[enemyType];
+        if (!enemy) continue;
+        const multiplier = getTowerMatchupMultiplier(enemyType, towerType);
+        if (multiplier >= 1.3) strong.push(enemy.name);
+        else if (multiplier <= 0.6) weak.push(enemy.name);
+      }
+      return { strong, weak };
+    }
+
+    function getTowerIntelAlertTitle(towerType) {
+      const info = getTowerUpcomingMatchups(towerType, intelNewEnemyTypes);
+      const pieces = [];
+      if (info.strong.length) pieces.push('Strong against: ' + info.strong.join(', '));
+      if (info.weak.length) pieces.push('Reduced damage against: ' + info.weak.join(', '));
+      return 'New Wave ' + Math.max(0, intelTargetWave) + ' matchup update — ' + pieces.join(' · ');
+    }
+
+    function updateTowerIntelIndicators() {
+      const cards = document.querySelectorAll('#towerDock .tower-card');
+      for (let i = 0; i < cards.length; i++) {
+        const type = cards[i].dataset.tower;
+        const pending = towerIntelNeedsReview.has(type);
+        const marker = cards[i].querySelector('.tower-intel-indicator');
+        if (marker) marker.classList.toggle('hidden', !pending);
+        cards[i].classList.toggle('has-intel-update', pending);
+        if (pending) cards[i].setAttribute('title', getTowerIntelAlertTitle(type));
+        else cards[i].removeAttribute('title');
+      }
+    }
+
+    function markTowerIntelViewed(type) {
+      if (towerIntelNeedsReview.delete(type)) updateTowerIntelIndicators();
+    }
+
+    function updateTowerUpcomingIntel(type) {
+      const element = document.getElementById('inspUpcomingIntel');
+      const def = TOWER_DEFS[type];
+      if (!element || !def) return;
+      const wave = Math.max(0, Number.isFinite(intelTargetWave) ? intelTargetWave : 0);
+
+      if (def.isEconomyTower) {
+        element.textContent = 'WAVE ' + wave + ' OUTLOOK — This economy tower does not attack enemies. Keep combat towers ready for: ' +
+          intelUpcomingEnemyTypes.map(enemyType => ENEMY_DEFS[enemyType] && ENEMY_DEFS[enemyType].name).filter(Boolean).join(', ');
+        return;
+      }
+      if (def.isSupportTower) {
+        element.textContent = 'WAVE ' + wave + ' OUTLOOK — This support tower boosts allied fire rate but deals no direct damage. Check the combat towers for enemy-specific counters.';
+        return;
       }
 
+      const info = getTowerUpcomingMatchups(type, intelUpcomingEnemyTypes);
+      const newInfo = getTowerUpcomingMatchups(type, intelNewEnemyTypes);
+      const parts = [];
+      parts.push('WAVE ' + wave + ' MATCHUP UPDATE');
+      parts.push(info.strong.length ? 'STRONG AGAINST: ' + info.strong.join(', ') : 'STRONG AGAINST: no listed advantage');
+      parts.push(info.weak.length ? 'LOW DAMAGE AGAINST: ' + info.weak.join(', ') : 'LOW DAMAGE AGAINST: no listed resistance');
+      if (newInfo.strong.length || newInfo.weak.length) {
+        const newParts = [];
+        if (newInfo.strong.length) newParts.push('New advantage: ' + newInfo.strong.join(', '));
+        if (newInfo.weak.length) newParts.push('New weakness: ' + newInfo.weak.join(', '));
+        parts.push(newParts.join(' · '));
+      }
+      element.textContent = parts.join(' — ');
+    }
+
+    function updateIntelDetailPanel() {
       const panel = document.getElementById('bossIntelDetail');
-      const content = activeBossIntelTab ? BOSS_INTEL_CONTENT[activeBossIntelTab] : null;
       if (!panel) return;
+      let content = null;
+      let kicker = 'Imminent Boss Intel';
+      let countersHeading = 'Primary Counters';
+      let planHeading = 'Phase Strategy';
+      if (activeIntelEntry) {
+        if (activeIntelFolder === 'bosses') {
+          content = BOSS_INTEL_CONTENT[activeIntelEntry] || null;
+        } else {
+          content = getEnemyIntelContent(activeIntelEntry);
+          kicker = 'Imminent Enemy Intel';
+          countersHeading = 'Tower Matchups';
+          planHeading = 'Threat Profile';
+        }
+      }
       panel.classList.toggle('hidden', !content);
       if (!content) return;
-
+      document.getElementById('bossIntelDetailKicker').textContent = kicker;
       document.getElementById('bossIntelTitle').textContent = content.name;
       document.getElementById('bossIntelSummary').textContent = content.summary;
+      document.getElementById('bossIntelCountersHeading').textContent = countersHeading;
       document.getElementById('bossIntelCounters').textContent = content.counters;
+      document.getElementById('bossIntelPlanHeading').textContent = planHeading;
       document.getElementById('bossIntelPlan').textContent = content.plan;
     }
 
+    function updateIntelFolderUI() {
+      const bossTabs = document.getElementById('bossIntelTabs');
+      const enemyTabs = document.getElementById('enemyIntelTabs');
+      if (bossTabs) bossTabs.classList.toggle('hidden', activeIntelFolder !== 'bosses');
+      if (enemyTabs) enemyTabs.classList.toggle('hidden', activeIntelFolder !== 'enemies');
+      const folders = document.querySelectorAll('#intelFolderButtons .boss-intel-folder-button');
+      for (let i = 0; i < folders.length; i++) {
+        const selected = folders[i].dataset.intelFolder === activeIntelFolder;
+        folders[i].classList.toggle('is-active', selected);
+        folders[i].setAttribute('aria-pressed', selected ? 'true' : 'false');
+      }
+      const bossUnread = document.querySelectorAll('#bossIntelTabs .intel-tab-alert:not(.hidden)').length > 0;
+      const enemyUnread = document.querySelectorAll('#enemyIntelTabs .intel-tab-alert:not(.hidden)').length > 0;
+      document.getElementById('bossIntelFolderIndicator').classList.toggle('hidden', !bossUnread);
+      document.getElementById('enemyIntelFolderIndicator').classList.toggle('hidden', !enemyUnread);
+      updateIntelDetailPanel();
+    }
+
     function updateBossIntelTabs() {
-      const tabBar = document.getElementById('bossIntelTabs');
-      if (!tabBar) return;
+      const targetWave = state.currentMap ? (state.waveActive ? state.wave : state.wave + 1) : -1;
+      const queue = targetWave >= 0 ? generateWaveQueue(targetWave) : [];
+      const incomingTypes = Array.from(new Set(queue.map(entry => entry.type).filter(type => !!ENEMY_DEFS[type])));
 
-      const targetWave = state.waveActive ? state.wave : state.wave + 1;
-      const imminentBosses = new Set(getBossTypesForWave(targetWave));
-      const tabs = tabBar.querySelectorAll('.boss-intel-tab');
+      if (targetWave !== intelTargetWave) {
+        intelTargetWave = targetWave;
+        intelNewEnemyTypes = incomingTypes.filter(type => !intelKnownEnemyTypes.has(type));
+        for (const type of incomingTypes) intelKnownEnemyTypes.add(type);
+        towerIntelNeedsReview = new Set();
+        for (const towerType of Object.keys(TOWER_DEFS)) {
+          const info = getTowerUpcomingMatchups(towerType, intelNewEnemyTypes);
+          if (info.strong.length || info.weak.length) towerIntelNeedsReview.add(towerType);
+        }
+      }
+      intelUpcomingEnemyTypes = incomingTypes;
 
-      for (let i = 0; i < tabs.length; i++) {
-        const type = tabs[i].dataset.boss;
+      const imminentBosses = new Set(incomingTypes.filter(type => ENEMY_DEFS[type].isBoss));
+      const imminentEnemies = new Set(incomingTypes.filter(type => !ENEMY_DEFS[type].isBoss));
+
+      const bossTabs = document.querySelectorAll('#bossIntelTabs .boss-intel-tab');
+      for (let i = 0; i < bossTabs.length; i++) {
+        const button = bossTabs[i];
+        const type = button.dataset.boss;
         const content = BOSS_INTEL_CONTENT[type];
         const revealed = !!content && imminentBosses.has(type);
-        tabs[i].disabled = !revealed;
-        tabs[i].classList.toggle('is-revealed', revealed);
-        const name = tabs[i].querySelector('.boss-tab-name');
+        const unread = revealed && !intelEntrySeen.bosses.has(type);
+        button.disabled = !revealed;
+        button.classList.toggle('is-revealed', revealed);
+        button.classList.toggle('is-unread', unread);
+        const name = button.querySelector('.boss-tab-name');
         if (name) name.textContent = revealed ? content.shortName : '?????';
-        tabs[i].setAttribute('aria-label', revealed ? content.name + ' counter guide' : 'Unknown boss intel');
-        if (!revealed && activeBossIntelTab === type) activeBossIntelTab = null;
+        const alert = button.querySelector('.intel-tab-alert');
+        if (alert) alert.classList.toggle('hidden', !unread);
+        button.setAttribute('aria-label', revealed ? content.name + ' counter guide' : 'Unknown boss intel');
+        const selected = activeIntelFolder === 'bosses' && activeIntelEntry === type && revealed;
+        button.classList.toggle('is-active', selected);
+        button.setAttribute('aria-selected', selected ? 'true' : 'false');
+        if (!revealed && activeIntelFolder === 'bosses' && activeIntelEntry === type) activeIntelEntry = null;
       }
 
-      updateBossIntelSelection();
+      const enemyTabs = document.querySelectorAll('#enemyIntelTabs .enemy-intel-tab');
+      for (let i = 0; i < enemyTabs.length; i++) {
+        const button = enemyTabs[i];
+        const type = button.dataset.enemy;
+        const content = getEnemyIntelContent(type);
+        const revealed = !!content && imminentEnemies.has(type);
+        const unread = revealed && !intelEntrySeen.enemies.has(type);
+        button.disabled = !revealed;
+        button.classList.toggle('is-revealed', revealed);
+        button.classList.toggle('is-unread', unread);
+        const name = button.querySelector('.boss-tab-name');
+        if (name) name.textContent = revealed ? content.shortName : '?????';
+        const alert = button.querySelector('.intel-tab-alert');
+        if (alert) alert.classList.toggle('hidden', !unread);
+        button.setAttribute('aria-label', revealed ? content.name + ' threat guide' : 'Unknown enemy intel');
+        const selected = activeIntelFolder === 'enemies' && activeIntelEntry === type && revealed;
+        button.classList.toggle('is-active', selected);
+        button.setAttribute('aria-selected', selected ? 'true' : 'false');
+        if (!revealed && activeIntelFolder === 'enemies' && activeIntelEntry === type) activeIntelEntry = null;
+      }
+
+      updateIntelFolderUI();
+      updateTowerIntelIndicators();
+      const towerType = state.inspectedTower ? state.inspectedTower.type : state.selectedTowerType;
+      const towerInspector = document.getElementById('towerInspector');
+      if (towerType && towerInspector && !towerInspector.classList.contains('hidden')) updateTowerUpcomingIntel(towerType);
     }
 
     function generateWaveQueue(waveNum) {
@@ -5499,7 +5711,7 @@
             <div class="icon-box ${def.iconClass}">${def.svgIcon}</div>
             <div class="tower-card-body">
               <div class="tower-card-top">
-                <span class="tower-card-title">${def.name}</span>
+                <span class="tower-card-title"><span class="tower-card-name">${def.name}</span><span class="tower-intel-indicator${towerIntelNeedsReview.has(def.id) ? '' : ' hidden'}" title="New matchup update">!</span></span>
                 <span class="tower-card-cost font-display tabular-nums">${def.cost} ₹</span>
               </div>
               <div class="tower-card-sub">
@@ -5511,6 +5723,7 @@
         `;
       }
       dock.innerHTML = html;
+      updateTowerIntelIndicators();
     }
 
     function selectTowerCard(type) {
@@ -5564,6 +5777,8 @@
       document.getElementById('inspDescription').textContent = def.description;
       document.getElementById('inspSpecial').textContent = def.tiers[0].special;
       document.getElementById('inspMatchups').textContent = getTowerMatchupSummary(type);
+      markTowerIntelViewed(type);
+      updateTowerUpcomingIntel(type);
 
       const base = def.tiers[0];
       if (def.isEconomyTower) {
@@ -5630,6 +5845,8 @@
       document.getElementById('inspDescription').textContent = def.description;
       document.getElementById('inspSpecial').textContent = stats.special;
       document.getElementById('inspMatchups').textContent = getTowerMatchupSummary(tower.type);
+      markTowerIntelViewed(tower.type);
+      updateTowerUpcomingIntel(tower.type);
 
       const targetRow = document.getElementById('inspTargetRow');
       if (def.isEconomyTower) {
@@ -6122,17 +6339,39 @@
     // Top HUD Controls
     document.getElementById('btnNextWave').addEventListener('click', launchNextWave);
 
+    document.getElementById('intelFolderButtons').addEventListener('click', e => {
+      const button = e.target.closest('.boss-intel-folder-button');
+      if (!button) return;
+      const folder = button.dataset.intelFolder;
+      if (folder !== 'bosses' && folder !== 'enemies') return;
+      activeIntelFolder = folder;
+      activeIntelEntry = null;
+      updateBossIntelTabs();
+    });
+
     document.getElementById('bossIntelTabs').addEventListener('click', e => {
       const button = e.target.closest('.boss-intel-tab');
-      if (!button || button.disabled) return;
+      if (!button || button.disabled || !button.dataset.boss) return;
       const type = button.dataset.boss;
-      activeBossIntelTab = activeBossIntelTab === type ? null : type;
-      updateBossIntelSelection();
+      activeIntelFolder = 'bosses';
+      activeIntelEntry = activeIntelEntry === type ? null : type;
+      intelEntrySeen.bosses.add(type);
+      updateBossIntelTabs();
+    });
+
+    document.getElementById('enemyIntelTabs').addEventListener('click', e => {
+      const button = e.target.closest('.enemy-intel-tab');
+      if (!button || button.disabled || !button.dataset.enemy) return;
+      const type = button.dataset.enemy;
+      activeIntelFolder = 'enemies';
+      activeIntelEntry = activeIntelEntry === type ? null : type;
+      intelEntrySeen.enemies.add(type);
+      updateBossIntelTabs();
     });
 
     document.getElementById('btnCloseBossIntel').addEventListener('click', () => {
-      activeBossIntelTab = null;
-      updateBossIntelSelection();
+      activeIntelEntry = null;
+      updateBossIntelTabs();
     });
 
     document.getElementById('btnSpeed').addEventListener('click', () => {
