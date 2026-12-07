@@ -3808,16 +3808,33 @@
     function updateBossIntelTabs() {
       const targetWave = state.currentMap ? (state.waveActive ? state.wave : state.wave + 1) : -1;
       const queue = targetWave >= 0 ? generateWaveQueue(targetWave) : [];
-      const incomingTypes = Array.from(new Set(queue.map(entry => entry.type).filter(type => !!ENEMY_DEFS[type])));
+      const incomingSet = new Set(queue.map(entry => entry.type).filter(type => !!ENEMY_DEFS[type]));
+      // The MTT deploys sentry and scout reinforcements during its Troop Deployment phase.
+      if (incomingSet.has('mtt')) {
+        incomingSet.add('sentry');
+        incomingSet.add('scout');
+      }
+      // Include live test-spawned bosses so their guides unlock during command-code testing.
+      for (const enemy of state.enemies || []) {
+        if (enemy && enemy.isBoss && !enemy.dead && enemy.hp > 0 && ENEMY_DEFS[enemy.type]) incomingSet.add(enemy.type);
+      }
+      const incomingTypes = Array.from(incomingSet);
+      const targetChanged = targetWave !== intelTargetWave;
+      const newlyObservedTypes = incomingTypes.filter(type => !intelKnownEnemyTypes.has(type));
 
-      if (targetWave !== intelTargetWave) {
+      if (targetChanged) {
         intelTargetWave = targetWave;
-        intelNewEnemyTypes = incomingTypes.filter(type => !intelKnownEnemyTypes.has(type));
-        for (const type of incomingTypes) intelKnownEnemyTypes.add(type);
+        intelNewEnemyTypes = newlyObservedTypes.slice();
+      } else if (newlyObservedTypes.length) {
+        intelNewEnemyTypes = Array.from(new Set(intelNewEnemyTypes.concat(newlyObservedTypes)));
+      }
+      for (const type of incomingTypes) intelKnownEnemyTypes.add(type);
+
+      if (newlyObservedTypes.length) {
         for (const towerType of Object.keys(TOWER_DEFS)) {
           const def = TOWER_DEFS[towerType];
           if (!def || def.isEconomyTower || def.isSupportTower) continue;
-          for (const enemyType of intelNewEnemyTypes) {
+          for (const enemyType of newlyObservedTypes) {
             const multiplier = getTowerMatchupMultiplier(enemyType, towerType);
             if (multiplier >= 1.3 || multiplier <= 0.6) {
               if (!towerIntelPendingByTower[towerType]) towerIntelPendingByTower[towerType] = new Set();
@@ -4151,6 +4168,7 @@
         state.waveSpawnedEnemies += 1;
       }
       updateWaveProgressHUD();
+      updateBossIntelTabs();
       showBanner('BOSS TEST SPAWNED: ' + def.name.toUpperCase() + ' — NO TEST BOUNTY');
       saveGameProgress();
       return true;
