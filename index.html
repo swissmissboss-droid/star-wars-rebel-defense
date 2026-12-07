@@ -3646,6 +3646,7 @@
     let intelKnownEnemyTypes = new Set();
     let intelEntrySeen = { bosses: new Set(), enemies: new Set() };
     let towerIntelNeedsReview = new Set();
+    let towerIntelPendingByTower = Object.create(null);
 
     function resetTacticalIntel() {
       activeIntelFolder = 'bosses';
@@ -3656,6 +3657,7 @@
       intelKnownEnemyTypes = new Set();
       intelEntrySeen = { bosses: new Set(), enemies: new Set() };
       towerIntelNeedsReview = new Set();
+      towerIntelPendingByTower = Object.create(null);
     }
 
     function getEnemyIntelContent(type) {
@@ -3700,7 +3702,8 @@
     }
 
     function getTowerIntelAlertTitle(towerType) {
-      const info = getTowerUpcomingMatchups(towerType, intelNewEnemyTypes);
+      const pendingTypes = Array.from(towerIntelPendingByTower[towerType] || []);
+      const info = getTowerUpcomingMatchups(towerType, pendingTypes);
       const pieces = [];
       if (info.strong.length) pieces.push('Strong against: ' + info.strong.join(', '));
       if (info.weak.length) pieces.push('Reduced damage against: ' + info.weak.join(', '));
@@ -3721,6 +3724,7 @@
     }
 
     function markTowerIntelViewed(type) {
+      if (towerIntelPendingByTower[type]) towerIntelPendingByTower[type].clear();
       if (towerIntelNeedsReview.delete(type)) updateTowerIntelIndicators();
     }
 
@@ -3741,7 +3745,7 @@
       }
 
       const info = getTowerUpcomingMatchups(type, intelUpcomingEnemyTypes);
-      const newInfo = getTowerUpcomingMatchups(type, intelNewEnemyTypes);
+      const newInfo = getTowerUpcomingMatchups(type, Array.from(towerIntelPendingByTower[type] || []));
       const parts = [];
       parts.push('WAVE ' + wave + ' MATCHUP UPDATE');
       parts.push(info.strong.length ? 'STRONG AGAINST: ' + info.strong.join(', ') : 'STRONG AGAINST: no listed advantage');
@@ -3810,10 +3814,17 @@
         intelTargetWave = targetWave;
         intelNewEnemyTypes = incomingTypes.filter(type => !intelKnownEnemyTypes.has(type));
         for (const type of incomingTypes) intelKnownEnemyTypes.add(type);
-        towerIntelNeedsReview = new Set();
         for (const towerType of Object.keys(TOWER_DEFS)) {
-          const info = getTowerUpcomingMatchups(towerType, intelNewEnemyTypes);
-          if (info.strong.length || info.weak.length) towerIntelNeedsReview.add(towerType);
+          const def = TOWER_DEFS[towerType];
+          if (!def || def.isEconomyTower || def.isSupportTower) continue;
+          for (const enemyType of intelNewEnemyTypes) {
+            const multiplier = getTowerMatchupMultiplier(enemyType, towerType);
+            if (multiplier >= 1.3 || multiplier <= 0.6) {
+              if (!towerIntelPendingByTower[towerType]) towerIntelPendingByTower[towerType] = new Set();
+              towerIntelPendingByTower[towerType].add(enemyType);
+              towerIntelNeedsReview.add(towerType);
+            }
+          }
         }
       }
       intelUpcomingEnemyTypes = incomingTypes;
@@ -3867,7 +3878,10 @@
       updateTowerIntelIndicators();
       const towerType = state.inspectedTower ? state.inspectedTower.type : state.selectedTowerType;
       const towerInspector = document.getElementById('towerInspector');
-      if (towerType && towerInspector && !towerInspector.classList.contains('hidden')) updateTowerUpcomingIntel(towerType);
+      if (towerType && towerInspector && !towerInspector.classList.contains('hidden')) {
+        updateTowerUpcomingIntel(towerType);
+        markTowerIntelViewed(towerType);
+      }
     }
 
     function generateWaveQueue(waveNum) {
