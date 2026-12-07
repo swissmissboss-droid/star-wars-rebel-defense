@@ -633,6 +633,8 @@
       transition: width 0.1s linear;
     }
 
+    .inspector-matchup-note { border-color:rgba(56,189,248,0.38); background:rgba(8,47,73,0.48); color:#bae6fd; font-size:0.72rem; line-height:1.35; }
+
     .unit-stats-list {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1543,6 +1545,8 @@
               </div>
             </div>
 
+            <div id="inspMatchups" class="unit-description inspector-matchup-note">Tower specialty and counters</div>
+
             <!-- Live Placed-Tower Controls -->
             <div id="inspLiveControls" class="unit-detail-card">
               <div id="inspTargetRow" class="target-priority-row">
@@ -1596,6 +1600,10 @@
               </div>
             </div>
 
+            <div id="enemyShieldBlock" class="enemy-hp-block hidden" style="margin-top:-0.1rem;">
+              <div class="enemy-hp-header"><span class="insp-stat-label">Deflector Shield</span><span id="enemyShieldText" class="font-display text-sky tabular-nums">0 / 0</span></div>
+              <div class="enemy-hp-track"><div id="enemyShieldFill" class="enemy-hp-fill" style="background:linear-gradient(90deg,#2563eb,#a78bfa);"></div></div>
+            </div>
             <div class="unit-stats-list">
               <div class="unit-stat-cell">
                 <div class="insp-stat-label">Move Speed</div>
@@ -1606,15 +1614,15 @@
                 <div id="enemyInspReward" class="insp-stat-val text-amber tabular-nums">+5 ₹</div>
               </div>
               <div class="unit-stat-cell unit-stat-cell--wide">
-                <span class="insp-stat-label">Armor Profile</span>
+                <span class="insp-stat-label">Defensive Systems</span>
                 <span id="enemyInspArmor" class="insp-stat-val text-cyan">Standard Infantry</span>
               </div>
               <div class="unit-stat-cell unit-stat-cell--wide">
-                <span class="insp-stat-label">Tactical Note</span>
+                <span class="insp-stat-label">Current Phase / Behavior</span>
                 <span id="enemyInspSpecial" class="insp-stat-val text-slate">Standard Advance</span>
               </div>
+              <div class="unit-stat-cell unit-stat-cell--wide"><span class="insp-stat-label">Recommended Counter Plan</span><span id="enemyInspCounters" class="insp-stat-val text-amber">Ion · Proton · Marksman</span></div>
             </div>
-
             <button id="btnCloseEnemyInspector" class="holo-btn inspector-close-btn">Clear Selection</button>
           </div>
         </div>
@@ -2092,15 +2100,15 @@
         category: 'Support',
         role: 'EMP Slow & Anti-Mech',
         attackStyle: 'Electromagnetic Pulse Orbs',
-        description: 'Fires electromagnetic ion bursts that slow targets and deal 2.1x bonus damage against armored droids and Imperial walkers.',
+        description: 'Fires electromagnetic pulses that disrupt deflector shields, disable mechanical systems, and briefly slow targets. Specialized for machines rather than biological enemies.',
         iconClass: 'icon-box--ion',
         svgIcon: '<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>',
         cost: 110,
         color: '#06b6d4',
         accent: '#67e8f9',        tiers: [
-          { range: 195, damage: 18, slow: 0.38, cooldown: 0.85, upgradeCost: 135, special: '38% Slow + 2.1x Mech' },
-          { range: 220, damage: 30, slow: 0.48, cooldown: 0.72, upgradeCost: 195, special: '48% Slow + 2.1x Mech' },
-          { range: 245, damage: 46, slow: 0.58, cooldown: 0.60, upgradeCost: null, special: 'Chain Lightning (2)' }
+          { range: 195, damage: 18, slow: 0.38, cooldown: 0.85, upgradeCost: 135, special: '38% Slow + Shield Disruption' },
+          { range: 220, damage: 30, slow: 0.48, cooldown: 0.72, upgradeCost: 195, special: '48% Slow + Shield Disruption' },
+          { range: 245, damage: 46, slow: 0.58, cooldown: 0.60, upgradeCost: null, special: 'Chain EMP + Shield Disruption' }
         ]
       },
       proton: {
@@ -2288,8 +2296,7 @@
         name: 'AT-AT Walker',
         unitClass: 'Heavy Siege Walker',
         description: 'Massive four-legged Imperial siege walker with immense hull durability.',
-        armorInfo: 'Fortified Boss Armor (15% standard damage; Explosive/Special bypass)',
-        armorClass: 'fortified-boss', armorMultiplier: 0.15,
+        armorInfo: 'Fortified boss hull — specialized counters required',
         specialInfo: 'Heavy Unit: 5 Shield Breach Damage',
         hp: 1850, speed: 32, reward: 60, radius: 29,
         color: '#e2e8f0', accent: '#ef4444',
@@ -2299,8 +2306,7 @@
         name: 'MTT Transport',
         unitClass: 'Massive Armored Carrier',
         description: 'Enormous armored troop carrier that advances slowly and can withstand a large amount of damage.',
-        armorInfo: 'Fortified Boss Armor (15% standard damage; Explosive/Special bypass)',
-        armorClass: 'fortified-boss', armorMultiplier: 0.15,
+        armorInfo: 'Fortified boss hull — specialized counters required',
         specialInfo: 'Massive Unit: 5 Shield Breach Damage',
         hp: 2600, speed: 26, reward: 78, radius: 32,
         color: '#b45309', accent: '#fbbf24',
@@ -2320,8 +2326,7 @@
         name: 'Rancor',
         unitClass: 'Apex Beast',
         description: 'Enormous creature with a powerful frame and a slow, relentless advance.',
-        armorInfo: 'Fortified Boss Armor (15% standard damage; Explosive/Special bypass)',
-        armorClass: 'fortified-boss', armorMultiplier: 0.15,
+        armorInfo: 'Fortified boss hull — specialized counters required',
         specialInfo: 'Boss: 5 Shield Breach Damage',
         hp: 2500, speed: 46, reward: 100, radius: 28,
         color: '#78350f', accent: '#f97316',
@@ -2331,8 +2336,7 @@
         name: 'Interdictor Cruiser',
         unitClass: 'Interdiction Capital Ship',
         description: 'Large Imperial cruiser with a reinforced hull and a steady approach toward the shield perimeter.',
-        armorInfo: 'Fortified Boss Armor (15% standard damage; Explosive/Special bypass)',
-        armorClass: 'fortified-boss', armorMultiplier: 0.15,
+        armorInfo: 'Fortified boss hull — specialized counters required',
         specialInfo: 'Boss: 5 Shield Breach Damage',
         hp: 3400, speed: 31, reward: 128, radius: 30,
         color: '#64748b', accent: '#38bdf8',
@@ -2342,8 +2346,7 @@
         name: 'Krayt Dragon',
         unitClass: 'Desert Apex Predator',
         description: 'Colossal desert predator with immense durability and a long, winding silhouette.',
-        armorInfo: 'Fortified Boss Armor (15% standard damage; Explosive/Special bypass)',
-        armorClass: 'fortified-boss', armorMultiplier: 0.15,
+        armorInfo: 'Fortified boss hull — specialized counters required',
         specialInfo: 'Boss: 5 Shield Breach Damage',
         hp: 4300, speed: 38, reward: 164, radius: 31,
         color: '#a16207', accent: '#f97316',
@@ -2351,6 +2354,112 @@
       }
     };
 
+
+    const MATCHUP_MULTIPLIERS={hardCounter:1.75,strong:1.35,normal:1,resistant:0.6,nearImmune:0.25};
+    const TOWER_MATCHUPS={
+      sentry:{blaster:1.35,ion:1.35,proton:1,jedi:1.35,marksman:1,mortar:1.35,rotary:1.75},
+      scout:{blaster:1,ion:0.6,proton:0.6,jedi:1.35,marksman:1.35,mortar:0.25,rotary:1.75},
+      droideka:{blaster:0.6,ion:1.75,proton:1.35,jedi:0.6,marksman:1,mortar:1.35,rotary:0.25},
+      death:{blaster:1,ion:0.6,proton:1.35,jedi:1.35,marksman:1.75,mortar:1,rotary:0.6},
+      atst:{blaster:0.6,ion:1.75,proton:1.35,jedi:0.6,marksman:1.35,mortar:1.75,rotary:0.6},
+      atat:{blaster:0.6,ion:1.35,proton:1.75,jedi:0.6,marksman:1.35,mortar:1.75,rotary:0.6},
+      mtt:{blaster:0.6,ion:1.35,proton:1.75,jedi:0.6,marksman:1.35,mortar:1.75,rotary:0.6},
+      phantom:{blaster:0.6,ion:1.35,proton:0.6,jedi:0.25,marksman:1.75,mortar:0.25,rotary:0.6},
+      rancor:{blaster:0.6,ion:0.6,proton:1.75,jedi:1.35,marksman:1.35,mortar:1.75,rotary:0.6},
+      interdictor:{blaster:0.6,ion:1.35,proton:1.75,jedi:0.25,marksman:1.35,mortar:1.35,rotary:0.6},
+      krayt:{blaster:0.6,ion:0.6,proton:1.75,jedi:1.35,marksman:1.35,mortar:1.75,rotary:0.6}
+    };
+    const ENEMY_COMBAT_PROFILES={
+      sentry:{defenseText:'Light droid chassis · swarm formation',counters:'Rotary Blaster · E-Web · Concussion Mortar'},
+      scout:{defenseText:'Light plastoid · high-speed evasion',counters:'Rotary Blaster · Jedi Guardian · Marksman Nest'},
+      droideka:{defenseText:'Heavy droid plating · regenerating deflector shield',counters:'Ion Cannon (shield disruption) · Proton Pod · Concussion Mortar',shield:145,shieldRegen:13},
+      death:{defenseText:'Reinforced composite armor · elite infantry',counters:'Marksman Nest · Proton Pod · Jedi Guardian'},
+      atst:{defenseText:'Walker durasteel · mechanical systems',counters:'Ion Cannon · Concussion Mortar · Proton Pod'},
+      atat:{defenseText:'Fortified durasteel · mechanical systems · phase weak points',counters:'Ion Cannon · Proton / Mortar · Marksman Nest'},
+      mtt:{defenseText:'Reinforced carrier hull · troop deployment systems',counters:'Proton / Mortar · Rotary / E-Web for deployed troops'},
+      phantom:{defenseText:'Light starfighter hull · active stealth cloak',counters:'Marksman Nest (detection) · Ion Cannon (cloak disruption)'},
+      rancor:{defenseText:'Biological resilience · massive natural armor · phase weak points',counters:'Proton / Mortar · Jedi Guardian · Marksman Nest'},
+      interdictor:{defenseText:'Regenerating capital shield · gravity-well vortex · exposed hull systems',counters:'Ion Cannon (shield) · Proton Pod (vortex) · Marksman Nest (weak points)',shield:690,shieldRegen:11},
+      krayt:{defenseText:'Natural armor · burrowing · phase weak points',counters:'Proton / Mortar (armor and burrow) · Marksman (weak points)'}
+    };
+    function getTowerMatchupMultiplier(e,t){const r=TOWER_MATCHUPS[e];return r&&Number.isFinite(r[t])?r[t]:1;}
+    function getTowerMatchupSummary(t){
+      if(t==='uplink')return 'SUPPORT: boosts nearby offensive fire rate; no direct damage.';
+      if(t==='miner')return 'ECONOMY: extracts credits from one planetary deposit; no combat function.';
+      const good=[],bad=[];for(const e of Object.keys(ENEMY_DEFS)){const m=getTowerMatchupMultiplier(e,t);if(m>=1.3)good.push(ENEMY_DEFS[e].name);if(m<=0.6)bad.push(ENEMY_DEFS[e].name);}
+      return 'STRONG AGAINST: '+good.slice(0,3).join(', ')+' · STRUGGLES AGAINST: '+bad.slice(0,2).join(', ');
+    }
+    function getBossPhaseName(e){
+      const d={atat:['Fortified Advance','Systems Exposed','Critical Weak Points'],mtt:['Armored Advance','Troop Deployment','Exposed Transport Systems'],rancor:['Charging','Enraged','Exhausted — Weak Points Exposed'],interdictor:['Shielded','Gravity Vortex','Shield Collapse','Hull Exposed'],krayt:['Armored Advance','Burrowing','Exposed Weak Points']};
+      const a=d[e&&e.type]||[],p=Math.max(1,e&&e.bossPhase||1);return a[Math.min(a.length-1,p-1)]||'Combat Phase';
+    }
+    function getEnemyTacticalText(e){
+      if(!e)return '';
+      if(e.type==='droideka')return e.shieldHp>0?'DEFLECTOR SHIELD ACTIVE — Ion breaks it fastest':(e.shieldDisableTimer>0?'SHIELD DISRUPTED — exposed chassis':'SHIELD RECHARGING');
+      if(e.type==='phantom')return e.isCloaked?'STEALTH ACTIVE — Marksman and Ion can track':'STEALTH CYCLING — prepare for cloak';
+      if(e.type==='krayt'&&e.bossPhase===2)return e.isBurrowed?'BURROWED — Proton and Mortar can hit its ground position':'SURFACED — prepare for next burrow';
+      if(e.type==='interdictor'&&e.bossPhase===2)return e.vortexActive?'GRAVITY VORTEX ACTIVE — only Proton Pod penetrates':'GRAVITY VORTEX RECHARGING — field down';
+      return e.isBoss?'PHASE '+e.bossPhase+' — '+getBossPhaseName(e):(ENEMY_DEFS[e.type]&&ENEMY_DEFS[e.type].specialInfo)||'Standard advance';
+    }
+    function getBossPhaseMultiplier(e,t){
+      if(!e||!e.isBoss||!t)return 1;
+      const d={
+        atat:{1:{proton:1.18,mortar:1.2,ion:0.82,marksman:0.78},2:{ion:1.55,proton:1.08,mortar:1.08,marksman:0.9},3:{marksman:1.8,proton:1.28,mortar:1.28,ion:0.78}},
+        mtt:{1:{proton:1.28,mortar:1.28,ion:0.78,marksman:0.8},2:{proton:1.08,mortar:1.08,ion:0.82,blaster:0.7,rotary:0.7},3:{proton:1.55,mortar:1.55,ion:1.22,marksman:1.08}},
+        rancor:{1:{proton:1.15,mortar:1.15,jedi:1.12,marksman:0.85},2:{jedi:1.3,proton:1.2,mortar:1.2,marksman:0.8},3:{marksman:1.75,proton:1.25,mortar:1.25,jedi:1.12}},
+        interdictor:{1:{ion:1},2:{proton:1.28,ion:0.68,marksman:0.8,mortar:0.82},3:{ion:1.38,proton:1.22,mortar:1.22,marksman:0.9},4:{marksman:1.9,proton:1.4,mortar:1.2,ion:0.72}},
+        krayt:{1:{proton:1.2,mortar:1.2,marksman:0.8},2:{proton:1.38,mortar:1.38,marksman:0.55,jedi:0.55},3:{marksman:1.8,proton:1.35,mortar:1.35,jedi:1.05}}
+      };
+      const r=d[e.type]&&d[e.type][e.bossPhase||1];return !r?1:(Number.isFinite(r[t])?r[t]:0.52);
+    }
+    function isEnemyTargetableByTower(e,t){if(!e||!t)return false;if(e.type==='phantom'&&e.isCloaked&&t.type!=='marksman'&&t.type!=='ion')return false;if(e.type==='krayt'&&e.isBurrowed&&t.type!=='proton'&&t.type!=='mortar')return false;return true;}
+    function advanceBossPhase(e,n){
+      if(!e||!e.isBoss||n<=(e.bossPhase||1))return;e.bossPhase=n;e.phaseTimer=0;
+      if(e.type==='interdictor'){e.vortexActive=n===2;if(n===2){e.vortexCycleTimer=0;e.vortexNoticeTimer=0;}}
+      if(e.type==='krayt'&&n===2){e.burrowClock=2.8;e.isBurrowed=false;}
+      if(e.type==='mtt'&&n===2&&!e.deployedTroops){e.deployedTroops=true;for(const type of ['sentry','sentry','scout']){spawnEnemy({type,hpScale:0.9,rewardMult:0.65});state.waveTotalEnemies++;state.waveSpawnedEnemies++;}updateWaveProgressHUD();}
+      const label=getBossPhaseName(e),c=(e.type==='rancor'||e.type==='krayt')?'#f97316':'#a78bfa';
+      spawnShockwave(e.x,e.y,e.radius+62,c,0.55);spawnParticles(e.x,e.y,c,16,105);spawnFloatingText(e.x,e.y-e.radius-16,'PHASE '+n,c);
+      if(state.screen==='playing')showBanner(e.name.toUpperCase()+' — PHASE '+n+': '+label.toUpperCase());
+    }
+    function updateBossHealthPhase(e){
+      if(!e||!e.isBoss||e.type==='interdictor')return;const r=e.hp/e.maxHp,n=r<=0.34?3:r<=0.68?2:1;
+      while((e.bossPhase||1)<n)advanceBossPhase(e,(e.bossPhase||1)+1);
+    }
+    function ensureEnemyRuntimeFields(e){
+      if(!e)return e;const d=ENEMY_DEFS[e.type],p=ENEMY_COMBAT_PROFILES[e.type]||{};
+      if(!Number.isFinite(e.bossPhase))e.bossPhase=1;if(!Number.isFinite(e.phaseTimer))e.phaseTimer=0;
+      if(!Number.isFinite(e.vortexCycleTimer))e.vortexCycleTimer=0;if(!Number.isFinite(e.vortexNoticeTimer))e.vortexNoticeTimer=0;
+      if(typeof e.vortexActive!=='boolean')e.vortexActive=false;
+      if(!Number.isFinite(e.shieldMax)){const s=d&&d.hp>0?(e.maxHp||e.hp||d.hp)/d.hp:1;e.shieldMax=p.shield?Math.round(p.shield*s):0;}
+      if(!Number.isFinite(e.shieldHp))e.shieldHp=e.shieldMax;if(!Number.isFinite(e.shieldDisableTimer))e.shieldDisableTimer=0;
+      if(!Number.isFinite(e.cloakClock))e.cloakClock=3.5;if(typeof e.isCloaked!=='boolean')e.isCloaked=false;
+      if(!Number.isFinite(e.burrowClock))e.burrowClock=2.8;if(typeof e.isBurrowed!=='boolean')e.isBurrowed=false;
+      if(typeof e.deployedTroops!=='boolean')e.deployedTroops=false;return e;
+    }
+    function updateEnemySpecialMechanics(e,dt){
+      ensureEnemyRuntimeFields(e);if(e.vortexNoticeTimer>0)e.vortexNoticeTimer=Math.max(0,e.vortexNoticeTimer-dt);
+      if(e.type==='droideka'&&e.shieldMax>0){if(e.shieldDisableTimer>0)e.shieldDisableTimer=Math.max(0,e.shieldDisableTimer-dt);else if(e.shieldHp<e.shieldMax)e.shieldHp=Math.min(e.shieldMax,e.shieldHp+ENEMY_COMBAT_PROFILES.droideka.shieldRegen*dt);}
+      if(e.type==='phantom'){e.cloakClock-=dt;if(e.cloakClock<=0){e.isCloaked=!e.isCloaked;e.cloakClock=e.isCloaked?2.4:3.6;spawnParticles(e.x,e.y,e.isCloaked?'#38bdf8':'#a5f3fc',e.isCloaked?9:8,65);if(e.isCloaked)spawnFloatingText(e.x,e.y-18,'CLOAKED','#7dd3fc');}}
+      if(e.type==='interdictor'){
+        if(e.bossPhase===1&&e.shieldHp>0){if(e.shieldDisableTimer>0)e.shieldDisableTimer=Math.max(0,e.shieldDisableTimer-dt);else e.shieldHp=Math.min(e.shieldMax,e.shieldHp+ENEMY_COMBAT_PROFILES.interdictor.shieldRegen*dt);}
+        else if(e.bossPhase===2){e.phaseTimer+=dt;e.vortexCycleTimer+=dt;const active=(e.vortexCycleTimer%12.5)<8.5;if(active!==e.vortexActive){e.vortexActive=active;spawnShockwave(e.x,e.y,e.radius+72,active?'#8b5cf6':'#38bdf8',0.42);spawnParticles(e.x,e.y,active?'#a78bfa':'#7dd3fc',12,85);showBanner(active?'INTERDICTOR GRAVITY VORTEX ONLINE — PROTON WARHEADS ONLY':'INTERDICTOR VORTEX RECHARGING — FIELD TEMPORARILY DOWN');}if(e.phaseTimer>=18)advanceBossPhase(e,3);}
+        else if(e.bossPhase===3){e.phaseTimer+=dt;if(e.phaseTimer>=6.5)advanceBossPhase(e,4);}
+      }
+      if(e.type==='krayt'&&e.bossPhase===2){e.burrowClock-=dt;if(e.burrowClock<=0){e.isBurrowed=!e.isBurrowed;e.burrowClock=e.isBurrowed?2.6:3.8;spawnParticles(e.x,e.y,'#d97706',e.isBurrowed?15:10,90);showBanner(e.isBurrowed?'KRAYT DRAGON BURROWING — PROTON AND MORTAR CAN TRACK ITS GROUND POSITION':'KRAYT DRAGON SURFACED — REACQUIRE THE TARGET');}}else if(e.type==='krayt'&&e.bossPhase>=3)e.isBurrowed=false;
+    }
+    function spawnVortexDeflection(e,t){
+      if(!e||!t)return;const a=Math.atan2(t.y-e.y,t.x-e.x),r=e.radius+48,x=e.x+Math.cos(a)*r,y=e.y+Math.sin(a)*r;
+      spawnParticles(x,y,'#a78bfa',4,65);spawnShockwave(x,y,17,'#60a5fa',0.16);if(e.vortexNoticeTimer<=0){spawnFloatingText(x,y-10,'DEFLECTED','#c4b5fd');e.vortexNoticeTimer=0.7;}
+    }
+    function drawInterdictorVortex(e){
+      if(!e||e.type!=='interdictor'||!e.vortexActive)return;const r=e.radius+58,p=0.76+Math.sin(state.animTime*5.2)*0.12;
+      ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(e.x,e.y,e.radius*0.55,e.x,e.y,r);
+      g.addColorStop(0,'rgba(76,29,149,0.015)');g.addColorStop(0.42,'rgba(79,70,229,0.13)');g.addColorStop(0.76,'rgba(59,130,246,0.22)');g.addColorStop(1,'rgba(139,92,246,0.015)');
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(e.x,e.y,r,0,Math.PI*2);ctx.fill();
+      for(let i=0;i<7;i++){ctx.save();ctx.translate(e.x,e.y);ctx.rotate(state.animTime*(i%2===0?0.72:-0.56)+i*0.88);ctx.strokeStyle=i%2===0?'rgba(167,139,250,'+(p*0.52)+')':'rgba(96,165,250,'+(p*0.46)+')';ctx.lineWidth=i%2===0?3:1.8;ctx.beginPath();ctx.ellipse(0,0,r*(0.68+(i%3)*0.075),r*(0.34+(i%2)*0.08),0,0.16,Math.PI*1.78);ctx.stroke();ctx.restore();}
+      ctx.strokeStyle='rgba(196,181,253,'+(0.58*p)+')';ctx.lineWidth=2.6;ctx.setLineDash([13,7,3,7]);ctx.lineDashOffset=-state.animTime*52;ctx.beginPath();ctx.arc(e.x,e.y,r*0.9,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.strokeStyle='rgba(96,165,250,0.44)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(e.x,e.y,r*0.72,state.animTime*0.8,state.animTime*0.8+Math.PI*1.55);ctx.stroke();ctx.restore();
+    }
     const MAPS = [
       {
         id: 'hoth',
@@ -3028,7 +3137,7 @@
           return copy;
         });
         const save = {
-          version: 4,
+          version: 5,
           mapIndex: state.mapIndex,
           lives: state.lives,
           credits: state.credits,
@@ -3062,7 +3171,7 @@
       } catch (e) {
         save = null;
       }
-      if (!save || ![1, 2, 3, 4].includes(save.version) || !MAPS[save.mapIndex]) {
+      if (!save || ![1, 2, 3, 4, 5].includes(save.version) || !MAPS[save.mapIndex]) {
         updateSaveMenuControls();
         return false;
       }
@@ -3112,6 +3221,7 @@
         ...e,
         waypoints: state.pixelPaths[e.pathIndex]
       }));
+      for (const enemy of state.enemies) ensureEnemyRuntimeFields(enemy);
 
       state.projectiles = [];
       state.particles = [];
@@ -3524,6 +3634,8 @@
     function spawnEnemy(spawnEntry) {
       const { type, hpScale, rewardMult = 1 } = spawnEntry;
       const def = ENEMY_DEFS[type];
+      const combatProfile = ENEMY_COMBAT_PROFILES[type] || {};
+      const scaledShield = combatProfile.shield ? Math.round(combatProfile.shield * (Number.isFinite(hpScale) ? hpScale : 1)) : 0;
       const pathCount = state.pixelPaths.length;
       const pathIndex = pathCount > 1 ? (state.nextRouteCursor++ % pathCount) : 0;
       const waypoints = state.pixelPaths[pathIndex];
@@ -3555,6 +3667,8 @@
         slowTimer: 0,
         slowFactor: 0,
         walkPhase: Math.random() * Math.PI * 2,
+        bossPhase:1,phaseTimer:0,vortexCycleTimer:0,vortexNoticeTimer:0,vortexActive:false,
+        shieldMax:scaledShield,shieldHp:scaledShield,shieldDisableTimer:0,cloakClock:3.5,isCloaked:false,burrowClock:2.8,isBurrowed:false,deployedTroops:false,
         dead: false
       });
     }
@@ -3738,7 +3852,7 @@
 
       for (let i = 0; i < state.enemies.length; i++) {
         const e = state.enemies[i];
-        if (e.dead || e.hp <= 0) continue;
+        if (e.dead || e.hp <= 0 || !isEnemyTargetableByTower(e,tower)) continue;
         const dSq = distSq(tower.x, tower.y, e.x, e.y);
         if (dSq > rangeSq) continue;
 
@@ -3880,7 +3994,7 @@
           ty: primaryTarget.y,
           speed: 1350,
           damage: stats.damage,
-          bossBonus: tower.tier === 2 ? 1.4 : 1.0,
+          bossBonus: 1.0,
           color: '#c084fc',
           life: 1.2,
           sourceTower: tower
@@ -3919,37 +4033,18 @@
       }
     }
 
-    function damageEnemy(e, amount, sourceTower) {
-      if (e.dead || e.hp <= 0) return;
-      const enemyDef = ENEMY_DEFS[e.type];
-      const attackingTowerDef = sourceTower ? TOWER_DEFS[sourceTower.type] : null;
-      const bypassesBossArmor = attackingTowerDef &&
-        (attackingTowerDef.category === 'Explosive' || attackingTowerDef.category === 'Special');
-      const armorMultiplier = enemyDef && enemyDef.armorClass === 'fortified-boss' && !bypassesBossArmor
-        ? enemyDef.armorMultiplier
-        : 1;
-      const appliedDamage = Math.max(1, Math.round(amount * armorMultiplier));
-      e.hp -= appliedDamage;
-      if (e.hp <= 0) {
-        e.hp = 0;
-        e.dead = true;
-        state.credits += e.reward;
-        state.totalKills += 1;
-        if (e.isBoss) state.bossesDefeated += 1;
-        if (sourceTower) sourceTower.kills += 1;
-
-        if (state.inspectedEnemy === e) {
-          clearUnitInspection();
-        }
-
-        sound.playExplosion(e.isBoss);
-        if (e.isBoss) triggerShake(0.32, 6);
-        spawnParticles(e.x, e.y, e.isMech ? '#fbbf24' : '#ef4444', e.isBoss ? 26 : 12, e.isBoss ? 180 : 120);
-        spawnShockwave(e.x, e.y, e.isBoss ? 72 : 34, e.isMech ? '#38bdf8' : '#f87171', 0.35);
-        spawnDecal(e.x, e.y, 'scorch', 0, e.isBoss ? 1.4 : 0.75);
-        spawnFloatingText(e.x, e.y - 12, `+${e.reward} ₹`, '#fbbf24');
-        updateHUD();
-      }
+    function damageEnemy(e,amount,sourceTower){
+      if(!e||e.dead||e.hp<=0)return false;ensureEnemyRuntimeFields(e);const tower=sourceTower?sourceTower.type:'';
+      if(e.type==='phantom'&&e.isCloaked&&tower!=='marksman'&&tower!=='ion')return false;
+      if(e.type==='krayt'&&e.isBurrowed&&tower!=='proton'&&tower!=='mortar')return false;
+      if(e.type==='interdictor'&&e.bossPhase===2&&e.vortexActive&&tower!=='proton'){spawnVortexDeflection(e,sourceTower);return false;}
+      const matchup=sourceTower?getTowerMatchupMultiplier(e.type,tower):1,phase=sourceTower?getBossPhaseMultiplier(e,tower):1,scaled=Math.max(0,amount*Math.min(2.6,matchup*phase));
+      if(e.type==='interdictor'&&e.bossPhase===1&&e.shieldHp>0){const ion=tower==='ion';e.shieldHp=Math.max(0,e.shieldHp-amount*matchup*(ion?2.4:0.12));if(ion)e.shieldDisableTimer=Math.max(e.shieldDisableTimer,2.8);spawnParticles(e.x,e.y,ion?'#67e8f9':'#818cf8',ion?9:3,72);if(e.shieldHp<=0){spawnFloatingText(e.x,e.y-e.radius-16,'SHIELD COLLAPSE','#67e8f9');advanceBossPhase(e,2);}return true;}
+      if(e.type==='droideka'&&e.shieldHp>0){const ion=tower==='ion';e.shieldHp=Math.max(0,e.shieldHp-scaled*(ion?2.1:0.62));e.shieldDisableTimer=Math.max(e.shieldDisableTimer,ion?4.2:2.5);spawnParticles(e.x,e.y,ion?'#22d3ee':'#94a3b8',ion?8:3,76);if(e.shieldHp<=0){spawnFloatingText(e.x,e.y-18,'SHIELD BROKEN','#67e8f9');spawnShockwave(e.x,e.y,e.radius+24,'#22d3ee',0.3);}return true;}
+      if(e.type==='phantom'&&tower==='ion'){e.isCloaked=false;e.cloakClock=3.6;}
+      e.hp-=Math.max(1,Math.round(scaled));if(e.isBoss)updateBossHealthPhase(e);
+      if(e.hp<=0){e.hp=0;e.dead=true;state.credits+=e.reward;state.totalKills++;if(e.isBoss)state.bossesDefeated++;if(sourceTower)sourceTower.kills++;if(state.inspectedEnemy===e)clearUnitInspection();sound.playExplosion(e.isBoss);if(e.isBoss)triggerShake(0.32,6);spawnParticles(e.x,e.y,e.isMech?'#fbbf24':'#ef4444',e.isBoss?26:12,e.isBoss?180:120);spawnShockwave(e.x,e.y,e.isBoss?72:34,e.isMech?'#38bdf8':'#f87171',0.35);spawnDecal(e.x,e.y,'scorch',0,e.isBoss?1.4:0.75);spawnFloatingText(e.x,e.y-12,'+'+e.reward+' ₹','#fbbf24');updateHUD();}
+      return true;
     }
 
     function spawnParticles(x, y, color, count, speed) {
@@ -4026,6 +4121,9 @@
           updateWaveProgressHUD();
         }
       }
+
+      // Update enemy shields, stealth, burrowing, and boss phases before tower targeting.
+      for(let i=0;i<state.enemies.length;i++){if(!state.enemies[i].dead&&state.enemies[i].hp>0)updateEnemySpecialMechanics(state.enemies[i],scaledDt);}
 
       // Recompute Tactical Uplink non-stacking support bonuses
       for (let i = 0; i < state.towers.length; i++) {
@@ -4192,12 +4290,11 @@
             if (distSq(p.x, p.y, e.x, e.y) <= hitR * hitR) {
               p.life = 0;
               if (p.kind === 'ion') {
-                const dmg = e.isMech ? Math.round(p.damage * 2.1) : p.damage;
-                damageEnemy(e, dmg, p.sourceTower);
-                e.slowTimer = Math.max(e.slowTimer, 2.4);
-                e.slowFactor = Math.max(e.slowFactor, p.slow);
+                const dmg = p.damage;
+                const ionConnected = damageEnemy(e,dmg,p.sourceTower);
+                if(ionConnected){e.slowTimer=Math.max(e.slowTimer,e.isMech?2.8:1.25);e.slowFactor=Math.max(e.slowFactor,e.isMech?p.slow:p.slow*0.45);}
                 spawnParticles(p.x, p.y, '#22d3ee', 10, 110);
-                if (p.chainCount > 0) {
+                if (ionConnected && p.chainCount > 0) {
                   let chained = 0;
                   for (let k = 0; k < state.enemies.length; k++) {
                     const other = state.enemies[k];
@@ -4236,7 +4333,9 @@
           if (e.slowTimer === 0) e.slowFactor = 0;
         }
 
-        const effSpeed = e.speed * (1 - e.slowFactor);
+        const rageSpeed=e.type==='rancor'&&e.bossPhase===2?1.38:1;
+        const slowResistance=e.type==='rancor'&&e.bossPhase===2?0.38:1;
+        const effSpeed=e.speed*rageSpeed*(1-e.slowFactor*slowResistance);
         const stepDist = effSpeed * scaledDt;
         const routeWps = e.waypoints;
         const targetWp = routeWps[e.wpIndex];
@@ -4722,6 +4821,7 @@
         0, 0, Math.PI * 2
       );
       ctx.fill();
+      drawInterdictorVortex(e);
 
       if (e.isBoss) {
         const bossPulse = 0.5 + Math.sin(state.animTime * 4) * 0.12;
@@ -5178,6 +5278,7 @@
       document.getElementById('inspName').textContent = def.name;
       document.getElementById('inspDescription').textContent = def.description;
       document.getElementById('inspSpecial').textContent = def.tiers[0].special;
+      document.getElementById('inspMatchups').textContent = getTowerMatchupSummary(type);
 
       const base = def.tiers[0];
       if (def.isEconomyTower) {
@@ -5243,6 +5344,7 @@
       document.getElementById('inspName').textContent = def.name;
       document.getElementById('inspDescription').textContent = def.description;
       document.getElementById('inspSpecial').textContent = stats.special;
+      document.getElementById('inspMatchups').textContent = getTowerMatchupSummary(tower.type);
 
       const targetRow = document.getElementById('inspTargetRow');
       if (def.isEconomyTower) {
@@ -5366,22 +5468,22 @@
       document.getElementById('enemyInspDescription').textContent = def.description;
       document.getElementById('enemyInspSpeed').textContent = `${def.speed} px/s`;
       document.getElementById('enemyInspReward').textContent = `+${def.reward} ₹`;
-      document.getElementById('enemyInspArmor').textContent = def.armorInfo;
-      document.getElementById('enemyInspSpecial').textContent = def.specialInfo;
+      const combatProfile = ENEMY_COMBAT_PROFILES[enemy.type] || {};
+      document.getElementById('enemyInspArmor').textContent = combatProfile.defenseText || def.armorInfo;
+      document.getElementById('enemyInspSpecial').textContent = getEnemyTacticalText(enemy);
+      document.getElementById('enemyInspCounters').textContent = combatProfile.counters || 'Use the matchup chart';
 
       updateInspectedEnemyLiveStats();
     }
 
     function updateInspectedEnemyLiveStats() {
-      const e = state.inspectedEnemy;
-      if (!e || e.dead || e.hp <= 0) {
-        clearUnitInspection();
-        return;
-      }
-      const hp = Math.max(0, Math.ceil(e.hp));
-      const pct = Math.max(0, Math.min(100, (e.hp / e.maxHp) * 100));
-      document.getElementById('enemyInspHpText').textContent = `${hp} / ${e.maxHp}`;
-      document.getElementById('enemyInspHpFill').style.width = `${pct}%`;
+      const e=state.inspectedEnemy;if(!e||e.dead||e.hp<=0){clearUnitInspection();return;}
+      ensureEnemyRuntimeFields(e);const hp=Math.max(0,Math.ceil(e.hp)),pct=Math.max(0,Math.min(100,(e.hp/e.maxHp)*100));
+      document.getElementById('enemyInspHpText').textContent=hp+' / '+e.maxHp;document.getElementById('enemyInspHpFill').style.width=pct+'%';
+      const profile=ENEMY_COMBAT_PROFILES[e.type]||{};document.getElementById('enemyInspArmor').textContent=profile.defenseText||ENEMY_DEFS[e.type].armorInfo;
+      document.getElementById('enemyInspSpecial').textContent=getEnemyTacticalText(e);document.getElementById('enemyInspCounters').textContent=profile.counters||'Inspect the current phase for counter requirements';
+      const box=document.getElementById('enemyShieldBlock'),show=e.type==='droideka'||(e.type==='interdictor'&&e.bossPhase===1);box.classList.toggle('hidden',!show);
+      if(show){const max=Math.max(1,e.shieldMax||1),current=Math.max(0,Math.ceil(e.shieldHp||0));document.getElementById('enemyShieldText').textContent=current+' / '+Math.ceil(max);document.getElementById('enemyShieldFill').style.width=Math.max(0,Math.min(100,current/max*100))+'%';document.getElementById('enemyShieldFill').style.background=current>0?'linear-gradient(90deg,#2563eb,#a78bfa)':'linear-gradient(90deg,#334155,#475569)';}
     }
 
     function upgradeInspectedTower() {
