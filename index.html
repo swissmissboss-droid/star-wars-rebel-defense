@@ -1653,7 +1653,15 @@
       #btnNextWave { min-width:8.5rem; min-height:2.2rem; padding:0.4rem 0.55rem; font-size:0.72rem; }
     }
 
-</style>
+    .ultimate-transform-button{border-color:rgba(74,222,128,.72);background:linear-gradient(180deg,rgba(6,78,59,.72),rgba(2,30,24,.98));color:#bbf7d0}
+    .ultimate-transform-button:disabled{opacity:.5}
+    .ultimate-tier-badge{border-color:#86efac!important;color:#dcfce7!important;background:rgba(6,78,59,.55)!important;box-shadow:0 0 12px rgba(34,197,94,.24)}
+    .tower-sprite-node.is-ultimate .tower-sprite-art{filter:drop-shadow(0 0 5px rgba(74,222,128,.88)) drop-shadow(0 0 12px rgba(34,211,238,.52))}
+    .tower-sprite-node.is-ultimate{animation:ultimateTowerPulse 2.8s ease-in-out infinite}
+    @keyframes ultimateTowerPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.14)}}
+    .enemy-sprite-node.is-decoy{opacity:.5;filter:saturate(.7) drop-shadow(0 0 7px rgba(125,211,252,.45))}
+    .icon-box--superweapon{background:rgba(14,116,144,.28);border-color:rgba(56,189,248,.62);color:#bae6fd}
+  </style>
 </head>
 <body>
   <div class="app-shell">
@@ -1796,8 +1804,12 @@
                   <span>Upgrade System</span>
                   <span id="inspUpgradeCost" class="font-display tabular-nums">110 ₹</span>
                 </button>
+                <button id="btnUltimateTower" class="holo-btn holo-btn--emerald inspector-action-btn ultimate-transform-button">
+                  <span id="inspUltimateName">Ultimate Transformation</span>
+                  <span id="inspUltimateCost" class="font-display tabular-nums">20,000 ₹</span>
+                </button>
                 <button id="btnSellTower" class="holo-btn holo-btn--danger inspector-action-btn">
-                  <span>Salvage (75%)</span>
+                  <span>Salvage (75% / 35% Ultimate)</span>
                   <span id="inspSellValue" class="font-display tabular-nums">+63 ₹</span>
                 </button>
               </div>
@@ -2549,8 +2561,63 @@
           { range: 210, upgradeCost: 165, special: 'Permanent cloak reveal — 210px' },
           { range: 260, upgradeCost: null, special: 'Wide-area permanent cloak detection — 260px' }
         ]
+      },
+      superweapon: {
+        id:'superweapon',name:'Rebel Ion Superweapon',category:'Special',role:'Heavy Ion Siege Platform',attackStyle:'Charged Ion Lance',
+        description:'A costly long-range ion artillery platform built to crack heavy armor and disrupt boss shields. Its slow charge and limited anti-swarm coverage make it a strategic centerpiece, not a universal answer.',
+        iconClass:'icon-box--superweapon',
+        svgIcon:'<svg viewBox="0 0 24 24"><path d="M12 2 14.2 8.8 21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>',
+        cost:3500,color:'#38bdf8',accent:'#bae6fd',isSuperweapon:true,
+        tiers:[
+          {range:560,damage:620,splash:58,cooldown:10.5,upgradeCost:2800,special:'Charged Ion Lance · boss shield disruption'},
+          {range:610,damage:930,splash:72,cooldown:8.8,upgradeCost:5040,special:'Heavy Ion Lance · expanded blast'},
+          {range:670,damage:1380,splash:90,cooldown:7.2,upgradeCost:null,special:'Planetary Ion Strike · maximum siege output'}
+        ]
       }
     };
+
+    const TOWER_ULTIMATES = {
+      blaster:{name:'Heavy Weapons Citadel',description:'Multiple synchronized blasters deliver stronger sustained fire and wider infantry coverage.',damageMultiplier:1.62,rangeMultiplier:1.12,cooldownMultiplier:0.78},
+      ion:{name:'Ion Storm Generator',description:'A chained ion network adds stronger disruption, extended reach, and improved shield pressure.',damageMultiplier:1.65,rangeMultiplier:1.18,cooldownMultiplier:0.84,slowAdd:0.08},
+      proton:{name:'Planetbreaker Artillery',description:'Heavy proton warheads gain exceptional armor penetration and a much larger blast radius.',damageMultiplier:1.82,rangeMultiplier:1.12,cooldownMultiplier:0.84,splashMultiplier:1.48},
+      jedi:{name:'Grand Master Yoda',description:'The Jedi Guardian becomes Grand Master Yoda, with expanded Force reach and exceptional close-range combat.',damageMultiplier:1.78,rangeMultiplier:1.34,cooldownMultiplier:0.76},
+      marksman:{name:'Ghost Division',description:'An elite precision network improves detection, weak-point focus, and heavy-target damage.',damageMultiplier:1.72,rangeMultiplier:1.28,cooldownMultiplier:0.82},
+      mortar:{name:'Cataclysm Cannon',description:'A heavy siege mortar creates wider shockwaves and increased damage against clustered formations.',damageMultiplier:1.72,rangeMultiplier:1.12,cooldownMultiplier:0.84,splashMultiplier:1.55},
+      rotary:{name:'Inferno Array',description:'Synchronized barrels deliver longer, faster bursts against large enemy formations.',damageMultiplier:1.52,rangeMultiplier:1.12,cooldownMultiplier:0.82,burstCountAdd:3,burstIntervalMultiplier:0.82},
+      uplink:{name:'Rebel High Command',description:'A command network expands its support radius and coordinates a stronger fire-rate boost.',rangeMultiplier:1.55,fireRateBonusAdd:0.16},
+      miner:{name:'Galactic Mining Complex',description:'A major extraction complex expands its resource field and greatly increases income after each cleared wave.',rangeMultiplier:1.28,incomeMultiplier:2.5},
+      radar:{name:'All-Seeing Network',description:'A sector-wide sensor network dramatically expands permanent cloak detection coverage.',rangeMultiplier:1.85},
+      superweapon:{name:'Galactic Ion Battery',description:'A fully linked ion siege network increases lance output, blast size, and shield disruption.',damageMultiplier:1.55,rangeMultiplier:1.18,cooldownMultiplier:0.82,splashMultiplier:1.45}
+    };
+    const ULTIMATE_TOWER_STATS=Object.create(null);
+    for(const [type,ultimate] of Object.entries(TOWER_ULTIMATES)){
+      ULTIMATE_TOWER_STATS[type]=TOWER_DEFS[type].tiers.map(base=>{
+        const stats={...base};
+        if(Number.isFinite(stats.damage)&&ultimate.damageMultiplier)stats.damage=Math.round(stats.damage*ultimate.damageMultiplier);
+        if(Number.isFinite(stats.range)&&ultimate.rangeMultiplier)stats.range=Math.round(stats.range*ultimate.rangeMultiplier);
+        if(Number.isFinite(stats.cooldown)&&ultimate.cooldownMultiplier)stats.cooldown=Math.max(0.08,stats.cooldown*ultimate.cooldownMultiplier);
+        if(Number.isFinite(stats.splash)&&ultimate.splashMultiplier)stats.splash=Math.round(stats.splash*ultimate.splashMultiplier);
+        if(Number.isFinite(stats.income)&&ultimate.incomeMultiplier)stats.income=Math.round(stats.income*ultimate.incomeMultiplier);
+        if(Number.isFinite(stats.fireRateBonus)&&ultimate.fireRateBonusAdd)stats.fireRateBonus=Math.min(0.65,stats.fireRateBonus+ultimate.fireRateBonusAdd);
+        if(Number.isFinite(stats.burstCount)&&ultimate.burstCountAdd)stats.burstCount+=ultimate.burstCountAdd;
+        if(Number.isFinite(stats.burstInterval)&&ultimate.burstIntervalMultiplier)stats.burstInterval=Math.max(0.025,stats.burstInterval*ultimate.burstIntervalMultiplier);
+        if(Number.isFinite(stats.slow)&&ultimate.slowAdd)stats.slow=Math.min(0.82,stats.slow+ultimate.slowAdd);
+        stats.special='ULTIMATE SYSTEM — '+ultimate.name;return stats;
+      });
+    }
+    function getTowerStats(tower){
+      if(!tower||!TOWER_DEFS[tower.type])return null;
+      const tier=Math.max(0,Math.min(2,Number.isInteger(tower.tier)?tower.tier:0));
+      return tower.ultimate&&ULTIMATE_TOWER_STATS[tower.type]?ULTIMATE_TOWER_STATS[tower.type][tier]:TOWER_DEFS[tower.type].tiers[tier];
+    }
+    function getNormalUpgradeCost(tower){
+      if(!tower||!TOWER_DEFS[tower.type]||tower.tier>=2)return null;
+      return Math.round(TOWER_DEFS[tower.type].cost*0.8*Math.pow(1.8,tower.tier));
+    }
+    function getTowerDisplayName(tower){
+      if(!tower||!TOWER_DEFS[tower.type])return 'Unknown Tower';
+      return tower.ultimate?TOWER_ULTIMATES[tower.type].name:TOWER_DEFS[tower.type].name;
+    }
 
     const ENEMY_DEFS = {
       sentry: {
@@ -2668,17 +2735,17 @@
 
     const MATCHUP_MULTIPLIERS={hardCounter:1.75,strong:1.35,normal:1,resistant:0.6,nearImmune:0.25};
     const TOWER_MATCHUPS={
-      sentry:{blaster:1.35,ion:1.35,proton:1,jedi:1.35,marksman:1,mortar:1.35,rotary:1.75},
-      scout:{blaster:1,ion:0.6,proton:0.6,jedi:1.35,marksman:1.35,mortar:0.25,rotary:1.75},
-      droideka:{blaster:0.6,ion:1.75,proton:1.35,jedi:0.6,marksman:1,mortar:1.35,rotary:0.25},
-      death:{blaster:1,ion:0.6,proton:1.35,jedi:1.35,marksman:1.75,mortar:1,rotary:0.6},
-      atst:{blaster:0.6,ion:1.75,proton:1.35,jedi:0.6,marksman:1.35,mortar:1.75,rotary:0.6},
-      atat:{blaster:0.6,ion:1.35,proton:1.75,jedi:0.6,marksman:1.35,mortar:1.75,rotary:0.6},
-      mtt:{blaster:0.6,ion:1.35,proton:1.75,jedi:0.6,marksman:1.35,mortar:1.75,rotary:0.6},
-      phantom:{blaster:0.6,ion:1.35,proton:0.6,jedi:0.25,marksman:1.75,mortar:0.25,rotary:0.6},
-      rancor:{blaster:0.6,ion:0.6,proton:1.75,jedi:1.35,marksman:1.35,mortar:1.75,rotary:0.6},
-      interdictor:{blaster:0.6,ion:1.35,proton:1.75,jedi:0.25,marksman:1.35,mortar:1.35,rotary:0.6},
-      krayt:{blaster:0.6,ion:0.6,proton:1.75,jedi:1.35,marksman:1.35,mortar:1.75,rotary:0.6}
+      sentry:{blaster:1.35,ion:1.35,proton:1,jedi:1.35,marksman:1,mortar:1.35,rotary:1.75,superweapon:0.35},
+      scout:{blaster:1,ion:0.6,proton:0.6,jedi:1.35,marksman:1.35,mortar:0.25,rotary:1.75,superweapon:0.25},
+      droideka:{blaster:0.6,ion:1.75,proton:1.35,jedi:0.6,marksman:1,mortar:1.35,rotary:0.25,superweapon:1.8},
+      death:{blaster:1,ion:0.6,proton:1.35,jedi:1.35,marksman:1.75,mortar:1,rotary:0.6,superweapon:0.4},
+      atst:{blaster:0.6,ion:1.75,proton:1.35,jedi:0.6,marksman:1.35,mortar:1.75,rotary:0.6,superweapon:1.8},
+      atat:{blaster:0.6,ion:1.35,proton:1.75,jedi:0.6,marksman:1.35,mortar:1.75,rotary:0.6,superweapon:1.8},
+      mtt:{blaster:0.6,ion:1.35,proton:1.75,jedi:0.6,marksman:1.35,mortar:1.75,rotary:0.6,superweapon:1.8},
+      phantom:{blaster:0.6,ion:1.35,proton:0.6,jedi:0.25,marksman:1.75,mortar:0.25,rotary:0.6,superweapon:0.55},
+      rancor:{blaster:0.6,ion:0.6,proton:1.75,jedi:1.35,marksman:1.35,mortar:1.75,rotary:0.6,superweapon:1.55},
+      interdictor:{blaster:0.6,ion:1.35,proton:1.75,jedi:0.25,marksman:1.35,mortar:1.35,rotary:0.6,superweapon:1.55},
+      krayt:{blaster:0.6,ion:0.6,proton:1.75,jedi:1.35,marksman:1.35,mortar:1.75,rotary:0.6,superweapon:1.5}
     };
     const ENEMY_COMBAT_PROFILES={
       sentry:{defenseText:'Light droid chassis · swarm formation',counters:'Rotary Blaster · E-Web · Concussion Mortar'},
@@ -2726,6 +2793,7 @@
         interdictor:{1:{ion:1},2:{proton:1.28,ion:0.68,marksman:0.8,mortar:0.82},3:{ion:1.38,proton:1.22,mortar:1.22,marksman:0.9},4:{marksman:1.9,proton:1.4,mortar:1.2,ion:0.72}},
         krayt:{1:{proton:1.2,mortar:1.2,marksman:0.8},2:{proton:1.38,mortar:1.38,marksman:0.55,jedi:0.55},3:{marksman:1.8,proton:1.35,mortar:1.35,jedi:1.05}}
       };
+      if(t==='superweapon'){const bonuses={atat:[1.42,1.22,1.52],mtt:[1.4,1.32,1.5],rancor:[1.22,1.3,1.34],interdictor:[1,0.7,1.28,1.35],krayt:[1.3,1.35,1.24]};const values=bonuses[e.type]||[];return values[Math.max(0,Math.min(values.length-1,(e.bossPhase||1)-1))]||1;}
       const r=d[e.type]&&d[e.type][e.bossPhase||1];return !r?1:(Number.isFinite(r[t])?r[t]:0.52);
     }
     function isStealthEnemy(e) {
@@ -2752,7 +2820,7 @@
           const tower = towers[j];
           if (tower.type !== 'radar') continue;
           const tier = Math.max(0, Math.min(2, tower.tier || 0));
-          const range = TOWER_DEFS.radar.tiers[tier].range;
+          const range = getTowerStats(tower).range;
           if (distSq(tower.x, tower.y, e.x, e.y) <= range * range) {
             e.radarDetected = true;
             break;
@@ -2767,7 +2835,7 @@
         const tower = towers[i];
         if (tower.type !== 'radar') continue;
         const tier = Math.max(0, Math.min(2, tower.tier || 0));
-        const rangeSq = TOWER_DEFS.radar.tiers[tier].range ** 2;
+        const rangeSq = getTowerStats(tower).range ** 2;
         let count = 0;
         for (let j = 0; j < enemies.length; j++) {
           const e = enemies[j];
@@ -2785,7 +2853,11 @@
       if(!e||!e.isBoss||n<=(e.bossPhase||1))return;e.bossPhase=n;e.phaseTimer=0;
       if(e.type==='interdictor'){e.vortexActive=n===2;if(n===2){e.vortexCycleTimer=0;e.vortexNoticeTimer=0;}}
       if(e.type==='krayt'&&n===2){e.burrowClock=2.8;e.isBurrowed=false;}
-      if(e.type==='mtt'&&n===2&&!e.deployedTroops){e.deployedTroops=true;for(const type of ['sentry','sentry','scout']){spawnEnemy({type,hpScale:0.9,rewardMult:0.65,testSpawn:!!e.testSpawn});state.waveTotalEnemies++;state.waveSpawnedEnemies++;}updateWaveProgressHUD();}
+      if(e.type==='mtt'&&n===2&&!e.deployedTroops){
+        e.deployedTroops=true;const droidekas=[];
+        for(let i=0;i<20;i++)droidekas.push({type:'droideka',hpScale:0.9,rewardMult:0.3,testSpawn:!!e.testSpawn,delay:(i%5===4)?1.2:0.2});
+        queueReinforcements(droidekas);showBanner('MTT TRANSPORT — DEPLOYING 20 DROIDEKAS IN FOUR GROUPS');
+      }
       const label=getBossPhaseName(e),c=(e.type==='rancor'||e.type==='krayt')?'#f97316':'#a78bfa';
       spawnShockwave(e.x,e.y,e.radius+62,c,0.55);spawnParticles(e.x,e.y,c,16,105);spawnFloatingText(e.x,e.y-e.radius-16,'PHASE '+n,c);
       if(state.screen==='playing')showBanner(e.name.toUpperCase()+' — PHASE '+n+': '+label.toUpperCase());
@@ -2815,10 +2887,18 @@
       if(!Number.isFinite(e.cloakRevealTimer))e.cloakRevealTimer=0;
       if(typeof e.radarDetected!=='boolean')e.radarDetected=false;
       if(!Number.isFinite(e.burrowClock))e.burrowClock=2.8;if(typeof e.isBurrowed!=='boolean')e.isBurrowed=false;
-      if(typeof e.deployedTroops!=='boolean')e.deployedTroops=false;return e;
+      if(typeof e.deployedTroops!=='boolean')e.deployedTroops=false;
+      if(!Number.isFinite(e.reinforcementDepth))e.reinforcementDepth=0;
+      if(typeof e.splitInfantryOnDefeat!=='boolean')e.splitInfantryOnDefeat=false;
+      if(typeof e.fromAtatChain!=='boolean')e.fromAtatChain=false;
+      if(typeof e.reinforcementsTriggered!=='boolean')e.reinforcementsTriggered=false;
+      if(typeof e.isDecoy!=='boolean')e.isDecoy=false;
+      if(!Number.isFinite(e.decoyTimer))e.decoyTimer=0;return e;
     }
     function updateEnemySpecialMechanics(e,dt){
-      ensureEnemyRuntimeFields(e);if(e.vortexNoticeTimer>0)e.vortexNoticeTimer=Math.max(0,e.vortexNoticeTimer-dt);
+      ensureEnemyRuntimeFields(e);
+      if(e.isDecoy){e.decoyTimer=Math.max(0,e.decoyTimer-dt);if(e.decoyTimer<=0){e.dead=true;return;}}
+      if(e.vortexNoticeTimer>0)e.vortexNoticeTimer=Math.max(0,e.vortexNoticeTimer-dt);
       if(e.type==='droideka'&&e.shieldMax>0&&!e.shieldPermanentlyBroken){if(e.shieldDisableTimer>0)e.shieldDisableTimer=Math.max(0,e.shieldDisableTimer-dt);else if(e.shieldHp<e.shieldMax)e.shieldHp=Math.min(e.shieldMax,e.shieldHp+ENEMY_COMBAT_PROFILES.droideka.shieldRegen*dt);}
       if(e.cloakRevealTimer>0)e.cloakRevealTimer=Math.max(0,e.cloakRevealTimer-dt);
       if(e.cloakEnabled&&(e.type==='scout'||e.type==='phantom')){
@@ -3112,6 +3192,7 @@
       entry.node.style.height = `${cssSize}px`;
       entry.node.style.zIndex = String(10 + drawOrder);
       entry.node.classList.toggle('is-cloaked', isEnemyEffectivelyCloaked(enemy));
+      entry.node.classList.toggle('is-decoy',!!enemy.isDecoy);
 
       const angle = (Number.isFinite(enemy.angle) ? enemy.angle : 0) + Math.PI / 2;
       entry.art.style.transform = `rotate(${angle}rad)`;
@@ -3151,7 +3232,8 @@
       rotary: 'rotary.svg',
       uplink: 'uplink.svg',
       miner: 'miner.svg',
-      radar: 'radar.svg'
+      radar: 'radar.svg',
+      superweapon: 'proton.svg'
     };
     const towerSpriteLayer = document.getElementById('towerSpriteLayer');
     const towerSpriteNodes = new Map();
@@ -3212,6 +3294,7 @@
       entry.node.style.width = `${cssSize}px`;
       entry.node.style.height = `${cssSize}px`;
       entry.node.style.zIndex = String(10 + drawOrder);
+      entry.node.classList.toggle('is-ultimate',!!tower.ultimate);
 
       // Weapon barrels in the SVGs point toward the top of the sprite. Jedi and Uplink
       // have their own hand-held / radial orientations and use different aim offsets.
@@ -3437,7 +3520,7 @@
       terrainCanvas: null,
 
       lives: 20,
-      credits: 100,
+      credits: 250,
       wave: -1,
       bestWave: loadBestWaveRecord(),
       newRecordReached: false,
@@ -3447,6 +3530,8 @@
       spawnQueue: [],
       spawnCursor: 0,
       spawnTimer: 0,
+      pendingReinforcements: [],
+      reinforcementTimer: 0,
       nextRouteCursor: 0,
       totalKills: 0,
       bossesDefeated: 0,
@@ -3518,7 +3603,7 @@
           return copy;
         });
         const save = {
-          version: 7,
+          version: 8,
           mapIndex: state.mapIndex,
           lives: state.lives,
           credits: state.credits,
@@ -3530,6 +3615,8 @@
           spawnQueue: state.spawnQueue,
           spawnCursor: state.spawnCursor,
           spawnTimer: state.spawnTimer,
+          pendingReinforcements: state.pendingReinforcements,
+          reinforcementTimer: state.reinforcementTimer,
           nextRouteCursor: state.nextRouteCursor,
           totalKills: state.totalKills,
           bossesDefeated: state.bossesDefeated,
@@ -3555,7 +3642,7 @@
       } catch (e) {
         save = null;
       }
-      if (!save || ![1, 2, 3, 4, 5, 6, 7].includes(save.version) || !MAPS[save.mapIndex]) {
+      if (!save || ![1, 2, 3, 4, 5, 6, 7, 8].includes(save.version) || !MAPS[save.mapIndex]) {
         updateSaveMenuControls();
         return false;
       }
@@ -3585,6 +3672,8 @@
       state.spawnQueue = Array.isArray(save.spawnQueue) ? save.spawnQueue : [];
       state.spawnCursor = Math.max(0, Number(save.spawnCursor) || 0);
       state.spawnTimer = Math.max(0, Number(save.spawnTimer) || 0);
+      state.pendingReinforcements = Array.isArray(save.pendingReinforcements) ? save.pendingReinforcements.filter(entry => entry && ENEMY_DEFS[entry.type]) : [];
+      state.reinforcementTimer = Math.max(0, Number(save.reinforcementTimer) || 0);
       state.nextRouteCursor = Math.max(0, Number(save.nextRouteCursor) || 0);
       state.totalKills = Math.max(0, Number(save.totalKills) || 0);
       state.bossesDefeated = Math.max(0, Number(save.bossesDefeated) || 0);
@@ -3594,15 +3683,15 @@
       state.towers = (Array.isArray(save.towers) ? save.towers : []).filter(t =>
         t && TOWER_DEFS[t.type] && Number.isInteger(t.c) && Number.isInteger(t.r) &&
         t.c >= 0 && t.c < COLS && t.r >= 0 && t.r < ROWS
-      ).map(t => ({ ...t }));
+      ).map(t => ({ ...t,tier:Math.max(0,Math.min(2,Number(t.tier)||0)),ultimate:!!t.ultimate,totalInvested:Math.max(0,Number(t.totalInvested)||TOWER_DEFS[t.type].cost) }));
       for (const tower of state.towers) {
         if (state.grid[tower.r]) state.grid[tower.r][tower.c] = 'tower';
         if (tower.type === 'miner') tower.miningTarget = null;
       }
       for (const tower of state.towers) {
         if (tower.type !== 'miner') continue;
-        const stats = TOWER_DEFS.miner.tiers[Math.max(0, Math.min(2, tower.tier || 0))];
         tower.tier = Math.max(0, Math.min(2, tower.tier || 0));
+        const stats = getTowerStats(tower);
         tower.miningTarget = findAvailableMiningObstacle(tower.x, tower.y, stats.range);
       }
 
@@ -3661,7 +3750,7 @@
       state.currentMap = map;
 
       state.lives = 20;
-      state.credits = 100;
+      state.credits = 250;
       state.wave = -1;
       resetTacticalIntel();
       state.newRecordReached = false;
@@ -3671,6 +3760,8 @@
       state.spawnQueue = [];
       state.spawnCursor = 0;
       state.spawnTimer = 0;
+      state.pendingReinforcements = [];
+      state.reinforcementTimer = 0;
       state.nextRouteCursor = 0;
       state.totalKills = 0;
       state.bossesDefeated = 0;
@@ -3979,7 +4070,7 @@
       }
       if (def.isDetectionTower) {
         const tier = state.inspectedTower ? state.inspectedTower.tier : 0;
-        element.textContent = 'WAVE ' + wave + ' OUTLOOK — Permanently reveals cloaked Scouts and TIE Phantoms inside its ' + def.tiers[tier].range + 'px radius. Jedi always detect cloaked units; Ion hits temporarily reveal them.';
+        element.textContent = 'WAVE ' + wave + ' OUTLOOK — Permanently reveals cloaked Scouts and TIE Phantoms inside its ' + getTowerStats({type,tier,ultimate:!!(state.inspectedTower&&state.inspectedTower.type===type&&state.inspectedTower.ultimate)}).range + 'px radius. Jedi always detect cloaked units; Ion hits temporarily reveal them.';
         return;
       }
       if (def.isSupportTower) {
@@ -4365,7 +4456,7 @@
     }
 
     function spawnEnemy(spawnEntry) {
-      const { type, hpScale, rewardMult = 1, testSpawn = false } = spawnEntry;
+      const { type, hpScale = 1, rewardMult = 1, testSpawn = false } = spawnEntry;
       const stealthEnabled = typeof spawnEntry.stealthEnabled === 'boolean'
         ? spawnEntry.stealthEnabled
         : (type === 'phantom' || (type === 'scout' && state.wave >= 8));
@@ -4378,7 +4469,8 @@
       const start = waypoints[0];
       const rawMaxHp = Math.round(def.hp * hpScale);
       const maxHp = Number.isFinite(rawMaxHp) && rawMaxHp > 0 ? rawMaxHp : def.hp;
-      const reward = testSpawn ? 0 : Math.max(1, Math.round(def.reward * rewardMult));
+      const bountyScale=Math.max(0.65,1-Math.max(0,state.wave-15)*0.006);
+      const reward=(testSpawn||spawnEntry.isDecoy)?0:Math.max(1,Math.round(def.reward*rewardMult*bountyScale));
 
       state.enemies.push({
         id: Math.random().toString(36).slice(2),
@@ -4406,8 +4498,46 @@
         bossPhase:1,phaseTimer:0,vortexCycleTimer:0,vortexNoticeTimer:0,vortexActive:false,
         shieldMax:scaledShield,shieldHp:scaledShield,shieldDisableTimer:0,cloakEnabled:stealthEnabled,cloakClock:type==='scout'?4.4:3.5,isCloaked:false,cloakRevealTimer:0,radarDetected:false,burrowClock:2.8,isBurrowed:false,deployedTroops:false,
         testSpawn,
-        dead: false
+        reinforcementDepth:Number.isFinite(spawnEntry.reinforcementDepth)?spawnEntry.reinforcementDepth:0,
+        splitInfantryOnDefeat:!!spawnEntry.splitInfantryOnDefeat,
+        fromAtatChain:!!spawnEntry.fromAtatChain,
+        reinforcementsTriggered:false,
+        isDecoy:!!spawnEntry.isDecoy,
+        decoyTimer:spawnEntry.isDecoy?(Number(spawnEntry.decoySeconds)||3.2):0,
+        dead:false
       });
+    }
+
+    function queueReinforcements(entries){
+      const valid=(entries||[]).filter(entry=>entry&&ENEMY_DEFS[entry.type]);if(!valid.length)return;
+      const reduced=valid.map(entry=>({rewardMult:0.3,...entry}));
+      if(state.waveActive){state.waveTotalEnemies+=reduced.length;state.pendingReinforcements.push(...reduced);if(state.reinforcementTimer<=0)state.reinforcementTimer=0.2;}
+      else for(const entry of reduced){const spawned={...entry};delete spawned.delay;spawnEnemy(spawned);}
+      updateWaveProgressHUD();
+    }
+    function updateReinforcementQueue(dt){
+      if(!state.pendingReinforcements.length){state.reinforcementTimer=0;return;}
+      state.reinforcementTimer-=dt;if(state.reinforcementTimer>0)return;
+      const next=state.pendingReinforcements.shift(),spawned={...next};delete spawned.delay;spawnEnemy(spawned);
+      if(state.waveActive)state.waveSpawnedEnemies+=1;
+      state.reinforcementTimer=state.pendingReinforcements.length?Math.max(0.12,Number(next.delay)||0.22):0;
+      updateWaveProgressHUD();
+    }
+    function triggerEnemyDefeatReinforcements(enemy){
+      if(!enemy||enemy.isDecoy||enemy.reinforcementsTriggered)return;enemy.reinforcementsTriggered=true;
+      const base=ENEMY_DEFS[enemy.type],scale=base?Math.max(1,(enemy.maxHp||base.hp)/base.hp):1;
+      if(enemy.type==='atat'){
+        const walkers=[];for(let i=0;i<8;i++)walkers.push({type:'atst',hpScale:scale,rewardMult:0.3,delay:0.32,splitInfantryOnDefeat:true,fromAtatChain:true,reinforcementDepth:0,testSpawn:!!enemy.testSpawn});
+        queueReinforcements(walkers);showBanner('AT-AT DESTROYED — 8 AT-ST WALKERS DEPLOYED');
+      }else if(enemy.type==='atst'&&enemy.splitInfantryOnDefeat){
+        const infantry=[];for(let i=0;i<4;i++)infantry.push({type:'scout',hpScale:scale,rewardMult:0.3,delay:0.18,fromAtatChain:true,reinforcementDepth:1,testSpawn:!!enemy.testSpawn});
+        for(let i=0;i<2;i++)infantry.push({type:'death',hpScale:scale,rewardMult:0.3,delay:0.2,fromAtatChain:true,reinforcementDepth:1,testSpawn:!!enemy.testSpawn});
+        queueReinforcements(infantry);
+      }else if((enemy.type==='scout'||enemy.type==='death')&&!enemy.fromAtatChain&&enemy.reinforcementDepth===0){
+        queueReinforcements([{type:'scout',hpScale:scale,rewardMult:0.3,delay:0.2,reinforcementDepth:1},{type:'scout',hpScale:scale,rewardMult:0.3,delay:0.2,reinforcementDepth:1}]);
+      }else if(enemy.type==='phantom'){
+        for(let i=0;i<2;i++)spawnEnemy({type:'phantom',hpScale:0.42,rewardMult:0,testSpawn:true,stealthEnabled:false,isDecoy:true,decoySeconds:3.2});
+      }
     }
 
     // Keyboard test codes: BOSS ATAT, BOSS MTT, BOSS RANCOR,
@@ -4602,7 +4732,7 @@
       const towerX = c * TILE_SIZE + TILE_SIZE / 2;
       const towerY = r * TILE_SIZE + TILE_SIZE / 2;
       const miningTarget = type === 'miner'
-        ? findAvailableMiningObstacle(towerX, towerY, def.tiers[0].range)
+        ? findAvailableMiningObstacle(towerX,towerY,getTowerStats({type,tier:0}).range)
         : null;
       if (type === 'miner' && !miningTarget) {
         sound.playChime(false);
@@ -4621,6 +4751,7 @@
         x: c * TILE_SIZE + TILE_SIZE / 2,
         y: r * TILE_SIZE + TILE_SIZE / 2,
         tier: 0,
+        ultimate: false,
         angle: 0,
         cooldownTimer: 0,
         recoil: 0,
@@ -4702,7 +4833,7 @@
     function fireTower(tower, primaryTarget, rangeSq) {
       if (tower.type === 'uplink' || tower.type === 'radar') return;
       const def = TOWER_DEFS[tower.type];
-      const stats = def.tiers[tower.tier];
+      const stats = getTowerStats(tower);
       const rateMult = 1 + (tower.activeFireRateBonus || 0);
       tower.cooldownTimer = stats.cooldown / rateMult;
       tower.recoil = 1;
@@ -4768,6 +4899,11 @@
           life: 2.2,
           sourceTower: tower
         });
+      } else if (tower.type === 'superweapon') {
+        sound.playMortar();
+        const muzzleX=tower.x+Math.cos(tower.angle)*24,muzzleY=tower.y+Math.sin(tower.angle)*24;
+        spawnMuzzleFlash(muzzleX,muzzleY,'#67e8f9',25);spawnShockwave(tower.x,tower.y,42,'#38bdf8',0.22);
+        state.projectiles.push({kind:'superion',x:muzzleX,y:muzzleY,target:primaryTarget,tx:primaryTarget.x,ty:primaryTarget.y,speed:520,damage:stats.damage,splash:stats.splash,color:'#38bdf8',life:3.4,sourceTower:tower});
       } else if (tower.type === 'jedi') {
         sound.playLightsaber();
         tower.saberSwingTimer = 0.24;
@@ -4846,8 +4982,8 @@
       if(e.type==='krayt'&&e.isBurrowed&&tower!=='proton'&&tower!=='mortar')return false;
       if(e.type==='interdictor'&&e.bossPhase===2&&e.vortexActive&&tower!=='proton'){spawnVortexDeflection(e,sourceTower);return false;}
       const matchup=sourceTower?getTowerMatchupMultiplier(e.type,tower):1,phase=sourceTower?getBossPhaseMultiplier(e,tower):1,scaled=Math.max(0,amount*Math.min(2.6,matchup*phase));
-      if(e.type==='interdictor'&&e.bossPhase===1&&e.shieldHp>0){const ion=tower==='ion';e.shieldHp=Math.max(0,e.shieldHp-amount*matchup*(ion?2.4:0.12));if(ion)e.shieldDisableTimer=Math.max(e.shieldDisableTimer,2.8);spawnParticles(e.x,e.y,ion?'#67e8f9':'#818cf8',ion?9:3,72);if(e.shieldHp<=0){spawnFloatingText(e.x,e.y-e.radius-16,'SHIELD COLLAPSE','#67e8f9');advanceBossPhase(e,2);}return true;}
-      if(e.type==='droideka'&&e.shieldHp>0&&!e.shieldPermanentlyBroken){const ion=tower==='ion';e.shieldHp=Math.max(0,e.shieldHp-scaled*(ion?2.1:0.62));e.shieldDisableTimer=Math.max(e.shieldDisableTimer,ion?4.2:2.5);spawnParticles(e.x,e.y,ion?'#22d3ee':'#94a3b8',ion?8:3,76);if(e.shieldHp<=0){e.shieldPermanentlyBroken=true;e.shieldDisableTimer=0;spawnFloatingText(e.x,e.y-18,'SHIELD PERMANENTLY DESTROYED','#67e8f9');spawnShockwave(e.x,e.y,e.radius+24,'#22d3ee',0.3);}return true;}
+      if(e.type==='interdictor'&&e.bossPhase===1&&e.shieldHp>0){const ion=tower==='ion'||tower==='superweapon';e.shieldHp=Math.max(0,e.shieldHp-amount*matchup*(ion?2.4:0.12));if(ion)e.shieldDisableTimer=Math.max(e.shieldDisableTimer,2.8);spawnParticles(e.x,e.y,ion?'#67e8f9':'#818cf8',ion?9:3,72);if(e.shieldHp<=0){spawnFloatingText(e.x,e.y-e.radius-16,'SHIELD COLLAPSE','#67e8f9');advanceBossPhase(e,2);}return true;}
+      if(e.type==='droideka'&&e.shieldHp>0&&!e.shieldPermanentlyBroken){const ion=tower==='ion'||tower==='superweapon';e.shieldHp=Math.max(0,e.shieldHp-scaled*(ion?2.1:0.62));e.shieldDisableTimer=Math.max(e.shieldDisableTimer,ion?4.2:2.5);spawnParticles(e.x,e.y,ion?'#22d3ee':'#94a3b8',ion?8:3,76);if(e.shieldHp<=0){e.shieldPermanentlyBroken=true;e.shieldDisableTimer=0;spawnFloatingText(e.x,e.y-18,'SHIELD PERMANENTLY DESTROYED','#67e8f9');spawnShockwave(e.x,e.y,e.radius+24,'#22d3ee',0.3);}return true;}
       if(isStealthEnemy(e)&&tower==='ion'){
         const wasRevealed=e.cloakRevealTimer>0;
         e.cloakRevealTimer=Math.max(e.cloakRevealTimer||0,3.4);
@@ -4857,7 +4993,7 @@
         }
       }
       e.hp-=Math.max(1,Math.round(scaled));if(e.isBoss)updateBossHealthPhase(e);
-      if(e.hp<=0){e.hp=0;e.dead=true;state.credits+=e.reward;state.totalKills++;if(e.isBoss)state.bossesDefeated++;if(sourceTower)sourceTower.kills++;if(state.inspectedEnemy===e)updateInspectedEnemyLiveStats();sound.playExplosion(e.isBoss);if(e.isBoss)triggerShake(0.32,6);spawnParticles(e.x,e.y,e.isMech?'#fbbf24':'#ef4444',e.isBoss?26:12,e.isBoss?180:120);spawnShockwave(e.x,e.y,e.isBoss?72:34,e.isMech?'#38bdf8':'#f87171',0.35);spawnDecal(e.x,e.y,'scorch',0,e.isBoss?1.4:0.75);spawnFloatingText(e.x,e.y-12,'+'+e.reward+' ₹','#fbbf24');updateHUD();}
+      if(e.hp<=0){e.hp=0;e.dead=true;if(!e.isDecoy){state.credits+=e.reward;state.totalKills++;if(e.isBoss)state.bossesDefeated++;if(sourceTower)sourceTower.kills++;}if(state.inspectedEnemy===e)updateInspectedEnemyLiveStats();sound.playExplosion(e.isBoss);if(e.isBoss)triggerShake(0.32,6);spawnParticles(e.x,e.y,e.isMech?'#fbbf24':'#ef4444',e.isBoss?26:12,e.isBoss?180:120);spawnShockwave(e.x,e.y,e.isBoss?72:34,e.isMech?'#38bdf8':'#f87171',0.35);spawnDecal(e.x,e.y,'scorch',0,e.isBoss?1.4:0.75);if(!e.isDecoy)spawnFloatingText(e.x,e.y-12,'+'+e.reward+' ₹','#fbbf24');triggerEnemyDefeatReinforcements(e);updateHUD();}
       return true;
     }
 
@@ -4936,6 +5072,8 @@
         }
       }
 
+      updateReinforcementQueue(scaledDt);
+
       // Update enemy shields, stealth, burrowing, and boss phases before tower targeting.
       for(let i=0;i<state.enemies.length;i++){if(!state.enemies[i].dead&&state.enemies[i].hp>0)updateEnemySpecialMechanics(state.enemies[i],scaledDt);}
       updateRadarDetection();
@@ -4949,7 +5087,7 @@
       for (let i = 0; i < state.towers.length; i++) {
         const u = state.towers[i];
         if (u.type !== 'uplink') continue;
-        const uStats = TOWER_DEFS.uplink.tiers[u.tier];
+        const uStats = getTowerStats(u);
         const rSq = uStats.range * uStats.range;
         for (let j = 0; j < state.towers.length; j++) {
           const ally = state.towers[j];
@@ -4967,7 +5105,7 @@
         if (t.type === 'uplink' || t.type === 'miner' || t.type === 'radar') continue;
 
         const def = TOWER_DEFS[t.type];
-        const stats = def.tiers[t.tier];
+        const stats = getTowerStats(t);
         const rangeSq = stats.range * stats.range;
 
         if (t.cooldownTimer > 0) {
@@ -5068,7 +5206,7 @@
               }
             }
           }
-        } else if (p.kind === 'proton') {
+        } else if (p.kind === 'proton' || p.kind === 'superion') {
           if (p.target && !p.target.dead && p.target.hp > 0) {
             p.tx = p.target.x;
             p.ty = p.target.y;
@@ -5079,10 +5217,10 @@
           if (dist < 16) {
             p.life = 0;
             sound.playExplosion(false);
-            triggerShake(0.12, 2.5);
-            spawnParticles(p.x, p.y, '#fbbf24', 16, 150);
-            spawnShockwave(p.x, p.y, p.splash, '#fbbf24', 0.32);
-            spawnDecal(p.x, p.y, 'scorch', 0, 0.9);
+            triggerShake(p.kind==='superion'?0.24:0.12,p.kind==='superion'?5:2.5);
+            spawnParticles(p.x,p.y,p.color||'#fbbf24',p.kind==='superion'?30:16,p.kind==='superion'?220:150);
+            spawnShockwave(p.x,p.y,p.splash,p.color||'#fbbf24',p.kind==='superion'?0.58:0.32);
+            spawnDecal(p.x,p.y,'scorch',0,p.kind==='superion'?1.5:0.9);
             for (let j = 0; j < state.enemies.length; j++) {
               const e = state.enemies[j];
               if (e.dead || e.hp <= 0) continue;
@@ -5176,6 +5314,7 @@
 
         if (e.wpIndex >= routeWps.length) {
           e.dead = true;
+          if (e.isDecoy) continue;
           if (state.inspectedEnemy === e) {
             updateInspectedEnemyLiveStats();
           }
@@ -5270,7 +5409,7 @@
       }
 
       // Check Wave Completion (Endless Survival: never ends on Wave 15)
-      if (state.waveActive && state.spawnCursor >= state.spawnQueue.length && state.enemies.length === 0) {
+      if (state.waveActive && state.spawnCursor >= state.spawnQueue.length && state.pendingReinforcements.length === 0 && !state.enemies.some(e => !e.isDecoy && !e.dead && e.hp > 0)) {
         state.waveActive = false;
         state.spawnQueue = [];
         state.spawnCursor = 0;
@@ -5280,7 +5419,7 @@
           const miner = state.towers[i];
           if (miner.type !== 'miner' || !getMinerTargetObstacle(miner)) continue;
           const tier = Math.max(0, Math.min(2, miner.tier || 0));
-          miningGrant += TOWER_DEFS.miner.tiers[tier].income;
+          miningGrant += getTowerStats(miner).income;
         }
         state.credits += supplyGrant + miningGrant;
         sound.playChime(true);
@@ -5737,7 +5876,7 @@
         ctx.beginPath();
         ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
         ctx.fill();
-      } else if (p.kind === 'proton') {
+      } else if (p.kind === 'proton' || p.kind === 'superion') {
         const glow = getGlowSprite('#fbbf24', 20);
         ctx.drawImage(glow, p.x - 20, p.y - 20, 40, 40);
         const angle = p.target ? Math.atan2(p.ty - p.y, p.tx - p.x) : 0;
@@ -5877,7 +6016,7 @@
           const isUplink = def.id === 'uplink';
           const isMiner = def.id === 'miner';
           const isRadar = def.id === 'radar';
-          const hasMiningSite = !isMiner || !!findAvailableMiningObstacle(cx, cy, def.tiers[0].range);
+          const hasMiningSite = !isMiner || !!findAvailableMiningObstacle(cx,cy,getTowerStats({type:def.id,tier:0}).range);
           const valid = hasMiningSite;
           ctx.save();
           ctx.fillStyle = !valid ? 'rgba(239, 68, 68, 0.16)'
@@ -5891,7 +6030,7 @@
           ctx.strokeRect(c * TILE_SIZE + 3, r * TILE_SIZE + 3, TILE_SIZE - 6, TILE_SIZE - 6);
 
           ctx.beginPath();
-          ctx.arc(cx, cy, def.tiers[0].range, 0, Math.PI * 2);
+          ctx.arc(cx,cy,getTowerStats({type:def.id,tier:0}).range,0,Math.PI*2);
           ctx.fillStyle = !valid ? 'rgba(239, 68, 68, 0.05)'
             : isMiner ? 'rgba(245, 158, 11, 0.08)'
             : isUplink ? 'rgba(34, 211, 238, 0.09)' : isRadar ? 'rgba(34, 211, 238, 0.10)' : 'rgba(56, 189, 248, 0.07)';
@@ -5908,7 +6047,7 @@
       // 6. Inspected Tower Range Ring & Tactical Uplink Support Aura
       if (state.inspectedTower) {
         const it = state.inspectedTower;
-        const stats = TOWER_DEFS[it.type].tiers[it.tier];
+        const stats = getTowerStats(it);
         const isUplink = it.type === 'uplink';
         const isRadar = it.type === 'radar';
         ctx.save();
@@ -6125,12 +6264,12 @@
       document.getElementById('inspCategoryTag').textContent = def.category;
       document.getElementById('inspName').textContent = def.name;
       document.getElementById('inspDescription').textContent = def.description;
-      document.getElementById('inspSpecial').textContent = def.tiers[0].special;
+      document.getElementById('inspSpecial').textContent = getTowerStats({type,tier:0}).special;
       document.getElementById('inspMatchups').textContent = getTowerMatchupSummary(type);
       markTowerIntelViewed(type);
       updateTowerUpcomingIntel(type);
 
-      const base = def.tiers[0];
+      const base = getTowerStats({type,tier:0});
       if (def.isEconomyTower) {
         document.getElementById('inspStat1Label').textContent = 'Credits / Round';
         document.getElementById('inspDmg').textContent = `+${base.income} ₹`;
@@ -6186,7 +6325,7 @@
       }
 
       const def = TOWER_DEFS[tower.type];
-      const stats = def.tiers[tower.tier];
+      const stats = getTowerStats(tower);
 
       document.getElementById('unitEmptyState').classList.add('hidden');
       document.getElementById('enemyInspector').classList.add('hidden');
@@ -6198,13 +6337,11 @@
       iconBox.innerHTML = def.svgIcon;
 
       const badge = document.getElementById('inspTierBadge');
-      badge.className = 'tier-badge';
-      badge.textContent = TIER_LABELS[tower.tier];
-
-      document.getElementById('inspCategoryTag').textContent = def.category;
-      document.getElementById('inspName').textContent = def.name;
-      document.getElementById('inspDescription').textContent = def.description;
-      document.getElementById('inspSpecial').textContent = stats.special;
+      badge.className=tower.ultimate?'tier-badge ultimate-tier-badge':'tier-badge';badge.textContent=tower.ultimate?'ULTIMATE':TIER_LABELS[tower.tier];
+      document.getElementById('inspCategoryTag').textContent=def.category;
+      document.getElementById('inspName').textContent=getTowerDisplayName(tower);
+      document.getElementById('inspDescription').textContent=tower.ultimate?TOWER_ULTIMATES[tower.type].description:def.description;
+      document.getElementById('inspSpecial').textContent=stats.special;
       document.getElementById('inspMatchups').textContent = getTowerMatchupSummary(tower.type);
       markTowerIntelViewed(tower.type);
       updateTowerUpcomingIntel(tower.type);
@@ -6257,14 +6394,14 @@
       const modeLabels = { first: 'First', strongest: 'Strongest', closest: 'Closest' };
       document.getElementById('inspTargetMode').textContent = modeLabels[tower.targetMode] || 'First';
 
-      const upgCostEl = document.getElementById('inspUpgradeCost');
-      if (tower.tier >= 2 || stats.upgradeCost === null) {
-        upgCostEl.textContent = 'MAXED';
-      } else {
-        upgCostEl.textContent = `${stats.upgradeCost} ₹`;
-      }
+      const upgCostEl=document.getElementById('inspUpgradeCost'),normalCost=getNormalUpgradeCost(tower);
+      upgCostEl.textContent=normalCost===null?'MAXED':normalCost.toLocaleString()+' ₹';
+      const ultimateName=document.getElementById('inspUltimateName'),ultimateCost=document.getElementById('inspUltimateCost'),ultimateButton=document.getElementById('btnUltimateTower');
+      if(ultimateName)ultimateName.textContent=tower.ultimate?'ULTIMATE SYSTEM ONLINE':TOWER_ULTIMATES[tower.type].name;
+      if(ultimateCost)ultimateCost.textContent=tower.ultimate?'PURCHASED':(tower.tier<2?'REQUIRES MK III':'20,000 ₹');
+      if(ultimateButton)ultimateButton.title=TOWER_ULTIMATES[tower.type].description;
 
-      const salvageVal = Math.floor(tower.totalInvested * 0.75);
+      const salvageVal=Math.floor((tower.totalInvested||def.cost)*(tower.ultimate?0.35:0.75));
       document.getElementById('inspSellValue').textContent = `+${salvageVal} ₹`;
 
       updateInspectorAffordability();
@@ -6274,7 +6411,7 @@
       const tower = state.inspectedTower;
       if (!tower) return;
       const def = TOWER_DEFS[tower.type];
-      const stats = def.tiers[tower.tier];
+      const stats = getTowerStats(tower);
       if (def.isEconomyTower) {
         const miningSite = getMinerTargetObstacle(tower);
         document.getElementById('inspKills').textContent = miningSite ? 'ACTIVE' : 'NO DEPOSIT';
@@ -6289,16 +6426,15 @@
       }
     }
 
-    function updateInspectorAffordability() {
-      const tower = state.inspectedTower;
-      if (!tower) return;
-      const stats = TOWER_DEFS[tower.type].tiers[tower.tier];
-      const upgBtn = document.getElementById('btnUpgradeTower');
-      if (tower.tier >= 2 || stats.upgradeCost === null) {
-        upgBtn.disabled = true;
-      } else {
-        upgBtn.disabled = state.credits < stats.upgradeCost;
-      }
+    function updateInspectorAffordability(){
+      const tower=state.inspectedTower;if(!tower)return;
+      const cost=getNormalUpgradeCost(tower),upgBtn=document.getElementById('btnUpgradeTower'),costEl=document.getElementById('inspUpgradeCost');
+      if(costEl)costEl.textContent=cost===null?'MAXED':cost.toLocaleString()+' ₹';
+      if(upgBtn)upgBtn.disabled=!!tower.ultimate||cost===null||state.credits<cost;
+      const button=document.getElementById('btnUltimateTower'),price=document.getElementById('inspUltimateCost'),name=document.getElementById('inspUltimateName'),config=TOWER_ULTIMATES[tower.type];
+      if(button){button.disabled=!!tower.ultimate||tower.tier<2||state.credits<20000;button.title=config?config.description:'Ultimate transformation';}
+      if(price)price.textContent=tower.ultimate?'PURCHASED':(tower.tier<2?'REQUIRES MK III':'20,000 ₹');
+      if(name)name.textContent=tower.ultimate?'ULTIMATE SYSTEM ONLINE':(config?config.name:'Ultimate Transformation');
     }
 
     function drawEnemyPortrait(type) {
@@ -6392,33 +6528,27 @@
       }
     }
 
-    function upgradeInspectedTower() {
-      const tower = state.inspectedTower;
-      if (!tower || tower.tier >= 2) return;
-      const def = TOWER_DEFS[tower.type];
-      const stats = def.tiers[tower.tier];
-      if (stats.upgradeCost === null || state.credits < stats.upgradeCost) {
-        sound.playChime(false);
-        return;
-      }
-
-      state.credits -= stats.upgradeCost;
-      tower.totalInvested += stats.upgradeCost;
-      tower.tier += 1;
-
-      sound.playChime(true);
-      spawnParticles(tower.x, tower.y, '#fbbf24', 18, 140);
-      spawnShockwave(tower.x, tower.y, 56, '#fbbf24', 0.35);
-      spawnFloatingText(tower.x, tower.y - 18, TIER_LABELS[tower.tier], '#fcd34d');
-
-      openTowerInspector(tower);
-      updateHUD();
+    function upgradeInspectedTower(){
+      const tower=state.inspectedTower,cost=getNormalUpgradeCost(tower);
+      if(!tower||tower.ultimate||cost===null||state.credits<cost){sound.playChime(false);return;}
+      state.credits-=cost;tower.totalInvested=(tower.totalInvested||TOWER_DEFS[tower.type].cost)+cost;tower.tier+=1;
+      sound.playChime(true);spawnParticles(tower.x,tower.y,'#fbbf24',18,140);spawnShockwave(tower.x,tower.y,56,'#fbbf24',0.35);
+      spawnFloatingText(tower.x,tower.y-18,TIER_LABELS[tower.tier],'#fcd34d');openTowerInspector(tower);updateHUD();
+    }
+    function ultimateUpgradeInspectedTower(){
+      const tower=state.inspectedTower;if(!tower||tower.tier<2||tower.ultimate||!TOWER_ULTIMATES[tower.type])return;
+      if(state.credits<20000){sound.playChime(false);return;}
+      state.credits-=20000;tower.totalInvested=(tower.totalInvested||TOWER_DEFS[tower.type].cost)+20000;tower.ultimate=true;
+      const config=TOWER_ULTIMATES[tower.type];sound.playChime(true);
+      spawnParticles(tower.x,tower.y,'#4ade80',46,235);spawnShockwave(tower.x,tower.y,112,'#4ade80',0.72);
+      spawnShockwave(tower.x,tower.y,72,'#38bdf8',0.5);spawnFloatingText(tower.x,tower.y-34,config.name.toUpperCase(),'#86efac');
+      triggerShake(0.18,2.5);openTowerInspector(tower);updateHUD();
     }
 
     function sellInspectedTower() {
       const tower = state.inspectedTower;
       if (!tower) return;
-      const salvageValue = Math.floor(tower.totalInvested * 0.75);
+      const salvageValue=Math.floor((tower.totalInvested||TOWER_DEFS[tower.type].cost)*(tower.ultimate?0.35:0.75));
       state.credits += salvageValue;
       if (state.grid[tower.r] && state.grid[tower.r][tower.c] === 'tower') {
         state.grid[tower.r][tower.c] = 'buildable';
@@ -6448,7 +6578,9 @@
       }
 
       const queuedRemaining = Math.max(0, state.spawnQueue.length - state.spawnCursor);
-      const remaining = queuedRemaining + state.enemies.length;
+      const reinforcementRemaining=state.pendingReinforcements.length;
+      const liveEnemies=state.enemies.reduce((count,enemy)=>count+(!enemy.isDecoy&&!enemy.dead&&enemy.hp>0?1:0),0);
+      const remaining=queuedRemaining+reinforcementRemaining+liveEnemies;
       const defeated = Math.max(0, state.waveTotalEnemies - remaining);
       const pct = Math.max(0, Math.min(100, (defeated / state.waveTotalEnemies) * 100));
       fill.style.width = `${pct}%`;
@@ -6624,7 +6756,7 @@
       let bestDistSq = Infinity;
       for (let i = 0; i < state.enemies.length; i++) {
         const e = state.enemies[i];
-        if (e.dead || e.hp <= 0) continue;
+        if (e.dead || e.hp <= 0 || e.isDecoy) continue;
         const hitR = e.radius + 12;
         const dSq = distSq(lx, ly, e.x, e.y);
         if (dSq <= hitR * hitR && dSq < bestDistSq) {
@@ -6740,7 +6872,8 @@
       openTowerInspector(tower);
     });
 
-    document.getElementById('btnUpgradeTower').addEventListener('click', upgradeInspectedTower);
+    document.getElementById('btnUpgradeTower').addEventListener('click',upgradeInspectedTower);
+    document.getElementById('btnUltimateTower').addEventListener('click',ultimateUpgradeInspectedTower);
     document.getElementById('btnSellTower').addEventListener('click', sellInspectedTower);
     document.getElementById('btnCloseInspector').addEventListener('click', clearUnitInspection);
     document.getElementById('btnCloseEnemyInspector').addEventListener('click', clearUnitInspection);
