@@ -1534,7 +1534,126 @@
       #btnNextWave { min-width:9.3rem; min-height:2.25rem; padding:0.38rem 0.6rem; font-size:0.72rem; letter-spacing:0.04em; }
       .map-grid { grid-template-columns:1fr; }
     }
-  </style>
+  
+    /* REBEL DEFENSE UI REFRESH — fixed three-column command layout */
+    .command-workspace,
+    .command-workspace.left-collapsed,
+    .command-workspace.right-collapsed,
+    .command-workspace.left-collapsed.right-collapsed,
+    .command-workspace.left-auto-hidden,
+    .command-workspace.left-auto-hidden.right-collapsed {
+      grid-template-columns: minmax(210px, 274px) minmax(0, 1fr) minmax(220px, 292px) !important;
+    }
+    #leftIntelColumn { display:flex !important; }
+    .panel-collapse-btn { display:none !important; }
+    .battlefield-stage { aspect-ratio: 4 / 3; }
+    .map-preview-frame { aspect-ratio: 4 / 3; }
+    .map-preview-frame canvas { width:100%; height:100%; display:block; object-fit:fill; }
+
+    .boss-intel-detail {
+      position:relative !important;
+      left:auto !important;
+      bottom:auto !important;
+      z-index:auto !important;
+      width:100% !important;
+      max-width:none !important;
+      max-height:none !important;
+      overflow:visible !important;
+      margin-top:0.25rem;
+      box-shadow:inset 0 0 16px rgba(6,182,212,0.08);
+    }
+    #leftIntelColumn .boss-intel-detail-grid { grid-template-columns:1fr; }
+    #leftIntelColumn .boss-intel-detail-card { min-width:0; }
+
+    .speed-control-group {
+      display:flex;
+      align-items:center;
+      gap:0.22rem;
+      flex-shrink:0;
+    }
+    .speed-option-btn {
+      min-width:2.65rem;
+      min-height:2.8rem;
+      padding:0.45rem 0.55rem;
+      font-size:0.8rem;
+      font-weight:900;
+      letter-spacing:0.02em;
+      color:#bae6fd;
+      border-color:rgba(56,189,248,0.45);
+    }
+    .speed-option-btn.is-active {
+      border-color:#fbbf24;
+      color:#fef3c7;
+      background:linear-gradient(180deg,rgba(120,53,15,0.62),rgba(30,17,7,0.96));
+      box-shadow:0 0 13px rgba(245,158,11,0.25),inset 0 0 8px rgba(245,158,11,0.1);
+    }
+    .speed-option-btn:focus-visible { outline:2px solid #67e8f9; outline-offset:2px; }
+
+    @media (max-width:1180px) {
+      .command-workspace,
+      .command-workspace.left-collapsed,
+      .command-workspace.right-collapsed,
+      .command-workspace.left-collapsed.right-collapsed,
+      .command-workspace.left-auto-hidden,
+      .command-workspace.left-auto-hidden.right-collapsed {
+        grid-template-columns:minmax(180px,236px) minmax(0,1fr) minmax(188px,248px) !important;
+      }
+    }
+
+    @media (max-width:820px) {
+      .mobile-drawer-toggles { display:none !important; }
+      .command-workspace,
+      .command-workspace.left-collapsed,
+      .command-workspace.right-collapsed,
+      .command-workspace.left-collapsed.right-collapsed,
+      .command-workspace.left-auto-hidden,
+      .command-workspace.left-auto-hidden.right-collapsed {
+        display:grid !important;
+        grid-template-columns:minmax(98px,25vw) minmax(108px,1fr) minmax(100px,26vw) !important;
+        gap:0.28rem !important;
+        padding:0.28rem !important;
+      }
+      .side-column,
+      .side-column--left,
+      .side-column--right {
+        position:relative !important;
+        top:auto !important;
+        right:auto !important;
+        bottom:auto !important;
+        left:auto !important;
+        width:auto !important;
+        transform:none !important;
+        transition:none !important;
+        box-shadow:none !important;
+        min-width:0;
+      }
+      .drawer-backdrop { display:none !important; }
+      .panel-scroll-body { padding:0.38rem; gap:0.38rem; }
+      .panel-header-bar { padding:0.35rem 0.35rem; }
+      .panel-header-title { font-size:0.58rem; letter-spacing:0.04em; white-space:normal; }
+      .unit-name-heading { font-size:0.72rem; overflow-wrap:anywhere; }
+      .unit-description { font-size:0.64rem; padding:0.35rem; }
+      .unit-stats-list { grid-template-columns:1fr; }
+      .unit-stat-cell { padding:0.3rem; }
+      .insp-stat-label { font-size:0.53rem; }
+      .insp-stat-val { font-size:0.65rem; overflow-wrap:anywhere; }
+      .unit-portrait-frame { width:2rem; height:2rem; }
+      .boss-intel-row { flex-wrap:wrap; gap:0.3rem; }
+      .boss-intel-heading { flex-basis:4.8rem; }
+      .boss-intel-folders { flex-basis:4.6rem; }
+      .boss-intel-tabs { overflow-x:auto; grid-template-columns:none; display:flex; }
+      .boss-intel-tab { min-width:5.5rem; }
+      .boss-intel-detail-grid { grid-template-columns:1fr !important; }
+      .ability-footer { padding:0.32rem; gap:0.3rem; }
+      .ability-hint-text { display:none; }
+      .ability-footer-meta { flex-wrap:wrap; gap:0.35rem; }
+      .wave-control-group { width:100%; justify-content:flex-end; gap:0.22rem; }
+      .speed-control-group { gap:0.12rem; }
+      .speed-option-btn { min-width:2.1rem; min-height:2.2rem; padding:0.24rem 0.28rem; font-size:0.68rem; }
+      #btnNextWave { min-width:8.5rem; min-height:2.2rem; padding:0.4rem 0.55rem; font-size:0.72rem; }
+    }
+
+</style>
 </head>
 <body>
   <div class="app-shell">
@@ -1836,7 +1955,13 @@
         </div>
         <div class="ability-hint-text">Click unit to inspect • [1–8] Select Turret • Type BOSS HELP for test codes</div>
         <div class="wave-control-group" aria-label="Wave controls">
-          <button id="btnSpeed" class="holo-btn hud-btn tabular-nums" title="Toggle Simulation Speed">1x</button>
+          <div id="speedControls" class="speed-control-group" role="group" aria-label="Simulation speed">
+            <button type="button" class="holo-btn speed-option-btn is-active" data-speed="1" aria-pressed="true">1×</button>
+            <button type="button" class="holo-btn speed-option-btn" data-speed="2" aria-pressed="false">2×</button>
+            <button type="button" class="holo-btn speed-option-btn" data-speed="4" aria-pressed="false">4×</button>
+            <button type="button" class="holo-btn speed-option-btn" data-speed="8" aria-pressed="false">8×</button>
+            <button type="button" class="holo-btn speed-option-btn" data-speed="16" aria-pressed="false">16×</button>
+          </div>
           <button id="btnNextWave" class="holo-btn holo-btn--emerald hud-btn">Launch Wave 1</button>
         </div>
       </div>
@@ -1860,7 +1985,7 @@
         <button class="map-card map-card--hoth" data-map="0">
           <div>
             <div class="map-preview-frame">
-              <canvas class="map-preview-canvas" data-preview-map="0" width="240" height="135"></canvas>
+              <canvas class="map-preview-canvas" data-preview-map="0" width="240" height="180"></canvas>
             </div>
             <div class="map-card-top">
               <span class="map-sector-tag text-sky">Sector 01</span>
@@ -1878,7 +2003,7 @@
         <button class="map-card map-card--endor" data-map="1">
           <div>
             <div class="map-preview-frame">
-              <canvas class="map-preview-canvas" data-preview-map="1" width="240" height="135"></canvas>
+              <canvas class="map-preview-canvas" data-preview-map="1" width="240" height="180"></canvas>
             </div>
             <div class="map-card-top">
               <span class="map-sector-tag text-emerald">Sector 02</span>
@@ -1896,7 +2021,7 @@
         <button class="map-card map-card--mustafar" data-map="2">
           <div>
             <div class="map-preview-frame">
-              <canvas class="map-preview-canvas" data-preview-map="2" width="240" height="135"></canvas>
+              <canvas class="map-preview-canvas" data-preview-map="2" width="240" height="180"></canvas>
             </div>
             <div class="map-card-top">
               <span class="map-sector-tag text-rose">Sector 03</span>
@@ -1914,7 +2039,7 @@
         <button class="map-card map-card--tatooine" data-map="3">
           <div>
             <div class="map-preview-frame">
-              <canvas class="map-preview-canvas" data-preview-map="3" width="240" height="135"></canvas>
+              <canvas class="map-preview-canvas" data-preview-map="3" width="240" height="180"></canvas>
             </div>
             <div class="map-card-top">
               <span class="map-sector-tag text-amber">Sector 04</span>
@@ -1932,7 +2057,7 @@
         <button class="map-card map-card--geonosis" data-map="4">
           <div>
             <div class="map-preview-frame">
-              <canvas class="map-preview-canvas" data-preview-map="4" width="240" height="135"></canvas>
+              <canvas class="map-preview-canvas" data-preview-map="4" width="240" height="180"></canvas>
             </div>
             <div class="map-card-top">
               <span class="map-sector-tag" style="color: #fb923c;">Sector 05</span>
@@ -2188,7 +2313,7 @@
     // 2. GAME DEFINITIONS & ENDLESS SCALING CONFIGURATION
     // =========================================================================
     const COLS = 16;
-    const ROWS = 9;
+    const ROWS = 12;
     const TILE_SIZE = 80;
     const LOGICAL_W = COLS * TILE_SIZE; // 1280
     const LOGICAL_H = ROWS * TILE_SIZE; // 720
@@ -3356,40 +3481,22 @@
     function setInspectorPanelVisible(visible) {
       const workspace = document.getElementById('commandWorkspace');
       const leftPanel = document.getElementById('leftIntelColumn');
-      const backdrop = document.getElementById('drawerBackdrop');
       const rightPanel = document.getElementById('rightArmoryColumn');
+      const backdrop = document.getElementById('drawerBackdrop');
+      if (workspace) {
+        workspace.classList.remove('left-auto-hidden', 'left-collapsed', 'right-collapsed');
+      }
+      if (leftPanel) leftPanel.classList.remove('drawer-open', 'panel-collapsed');
+      if (rightPanel) rightPanel.classList.remove('drawer-open', 'panel-collapsed');
+      if (backdrop) backdrop.classList.add('hidden');
       const intelButton = document.getElementById('btnMobileIntel');
-      if (!workspace || !leftPanel) return;
-
-      workspace.classList.toggle('left-auto-hidden', !visible);
-      if (visible) {
-        leftPanel.classList.remove('panel-collapsed');
-        workspace.classList.remove('left-collapsed');
-        const collapseButton = document.getElementById('btnCollapseLeft');
-        if (collapseButton) collapseButton.innerHTML = '&laquo;';
+      const armoryButton = document.getElementById('btnMobileArmory');
+      if (intelButton) {
+        intelButton.classList.remove('is-active');
+        intelButton.disabled = false;
       }
-
-      const isMobile = window.innerWidth <= 820;
-      if (isMobile) {
-        leftPanel.classList.toggle('drawer-open', visible);
-        if (intelButton) {
-          intelButton.classList.toggle('is-active', visible);
-          intelButton.disabled = !(state.selectedTowerType || state.inspectedTower || state.inspectedEnemy);
-        }
-        if (backdrop) {
-          const rightOpen = !!(rightPanel && rightPanel.classList.contains('drawer-open'));
-          backdrop.classList.toggle('hidden', !(visible || rightOpen));
-        }
-      } else {
-        leftPanel.classList.remove('drawer-open');
-        if (backdrop) backdrop.classList.add('hidden');
-      }
-
-      // Re-measure the battlefield after the grid changes width. Without this,
-      // the canvas keeps its previous dimensions and can look tiny or clipped.
-      requestAnimationFrame(() => {
-        if (state.screen === 'playing') resizeCanvas();
-      });
+      if (armoryButton) armoryButton.classList.remove('is-active');
+      // The left and right columns remain mounted at all times. Only their contents change.
     }
 
     function updateSaveMenuControls() {
@@ -3895,6 +4002,13 @@
       element.textContent = parts.join(' — ');
     }
 
+    // Move the full intel view into the permanent left-hand telemetry panel.
+    const intelDetailForLeftPanel = document.getElementById('bossIntelDetail');
+    const leftIntelBodyForDetail = document.querySelector('#leftIntelColumn .panel-scroll-body');
+    if (intelDetailForLeftPanel && leftIntelBodyForDetail) {
+      leftIntelBodyForDetail.appendChild(intelDetailForLeftPanel);
+    }
+
     function updateIntelDetailPanel() {
       const panel = document.getElementById('bossIntelDetail');
       if (!panel) return;
@@ -3912,8 +4026,25 @@
           planHeading = 'Threat Profile';
         }
       }
+
+      const emptyState = document.getElementById('unitEmptyState');
+      const towerInspector = document.getElementById('towerInspector');
+      const enemyInspector = document.getElementById('enemyInspector');
       panel.classList.toggle('hidden', !content);
-      if (!content) return;
+
+      if (content) {
+        if (emptyState) emptyState.classList.add('hidden');
+        if (towerInspector) towerInspector.classList.add('hidden');
+        if (enemyInspector) enemyInspector.classList.add('hidden');
+      } else {
+        const hasTower = !!(state.selectedTowerType || state.inspectedTower);
+        const hasEnemy = !!state.inspectedEnemy;
+        if (emptyState) emptyState.classList.toggle('hidden', hasTower || hasEnemy);
+        if (towerInspector) towerInspector.classList.toggle('hidden', !hasTower);
+        if (enemyInspector) enemyInspector.classList.toggle('hidden', !hasEnemy);
+        return;
+      }
+
       document.getElementById('bossIntelDetailKicker').textContent = kicker;
       document.getElementById('bossIntelTitle').textContent = content.name;
       document.getElementById('bossIntelSummary').textContent = content.summary;
@@ -5957,12 +6088,16 @@
       state.inspectedTower = null;
       state.inspectedEnemy = null;
       state.touchPreviewCell = null;
+      activeIntelEntry = null;
       const cards = document.querySelectorAll('#towerDock .tower-card');
       for (let i = 0; i < cards.length; i++) cards[i].classList.remove('selected');
       document.getElementById('unitEmptyState').classList.remove('hidden');
       document.getElementById('towerInspector').classList.add('hidden');
       document.getElementById('enemyInspector').classList.add('hidden');
+      const intelPanel = document.getElementById('bossIntelDetail');
+      if (intelPanel) intelPanel.classList.add('hidden');
       setInspectorPanelVisible(false);
+      updateIntelDetailPanel();
     }
 
     function openUnplacedTowerPreview(type) {
@@ -5970,7 +6105,9 @@
       if (!def) return;
       state.inspectedTower = null;
       state.inspectedEnemy = null;
+      activeIntelEntry = null;
       setInspectorPanelVisible(true);
+      updateIntelDetailPanel();
 
       document.getElementById('unitEmptyState').classList.add('hidden');
       document.getElementById('enemyInspector').classList.add('hidden');
@@ -6039,7 +6176,9 @@
       state.inspectedTower = tower;
       state.inspectedEnemy = null;
       state.touchPreviewCell = null;
+      activeIntelEntry = null;
       setInspectorPanelVisible(true);
+      updateIntelDetailPanel();
 
       const cards = document.querySelectorAll('#towerDock .tower-card');
       for (let i = 0; i < cards.length; i++) {
@@ -6185,7 +6324,9 @@
       state.inspectedEnemy = enemy;
       state.inspectedTower = null;
       state.touchPreviewCell = null;
+      activeIntelEntry = null;
       setInspectorPanelVisible(true);
+      updateIntelDetailPanel();
 
       const cards = document.querySelectorAll('#towerDock .tower-card');
       for (let i = 0; i < cards.length; i++) {
@@ -6376,7 +6517,12 @@
       }
       if (force || hudCache.speedMult !== state.speedMult) {
         hudCache.speedMult = state.speedMult;
-        document.getElementById('btnSpeed').textContent = `${state.speedMult}x`;
+        const speedButtons = document.querySelectorAll('#speedControls [data-speed]');
+        for (let i = 0; i < speedButtons.length; i++) {
+          const selected = Number(speedButtons[i].dataset.speed) === state.speedMult;
+          speedButtons[i].classList.toggle('is-active', selected);
+          speedButtons[i].setAttribute('aria-pressed', selected ? 'true' : 'false');
+        }
       }
       if (force || hudCache.paused !== state.paused) {
         hudCache.paused = state.paused;
@@ -6637,9 +6783,12 @@
       updateBossIntelTabs();
     });
 
-    document.getElementById('btnSpeed').addEventListener('click', () => {
-      if (state.screen !== 'playing') return;
-      state.speedMult = state.speedMult === 1 ? 2 : 1;
+    document.getElementById('speedControls').addEventListener('click', e => {
+      const button = e.target.closest('[data-speed]');
+      if (!button || state.screen !== 'playing') return;
+      const speed = Number(button.dataset.speed);
+      if (![1, 2, 4, 8, 16].includes(speed)) return;
+      state.speedMult = speed;
       updateHUD();
     });
 
@@ -6817,7 +6966,7 @@
     // 11. MAIN ANIMATION LOOP & BOOTSTRAP
     // =========================================================================
     const FIXED_SIMULATION_STEP = 1 / 60;
-    const MAX_SIMULATION_STEPS_PER_FRAME = 8;
+    const MAX_SIMULATION_STEPS_PER_FRAME = 48;
     let simulationAccumulator = 0;
     let lastTimestamp = 0;
     function gameLoop(timestamp) {
@@ -6826,7 +6975,7 @@
       lastTimestamp = timestamp;
 
       if (state.screen === 'playing' && !state.paused) {
-        // 2x runs twice as many normal-sized simulation steps, not larger physics jumps.
+        // Higher speeds run more fixed-size steps; physics never receives a larger time jump.
         simulationAccumulator += realDt * state.speedMult;
         let steps = 0;
         while (
