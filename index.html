@@ -1661,6 +1661,17 @@
     @keyframes ultimateTowerPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.14)}}
     .enemy-sprite-node.is-decoy{opacity:.5;filter:saturate(.7) drop-shadow(0 0 7px rgba(125,211,252,.45))}
     .icon-box--superweapon{background:rgba(14,116,144,.28);border-color:rgba(56,189,248,.62);color:#bae6fd}
+    .tower-sprite-node.is-ultimate-blaster .tower-sprite-art{filter:hue-rotate(-28deg) saturate(1.5) drop-shadow(0 0 8px #fb923c)}
+    .tower-sprite-node.is-ultimate-ion .tower-sprite-art{filter:hue-rotate(12deg) saturate(1.55) drop-shadow(0 0 9px #22d3ee)}
+    .tower-sprite-node.is-ultimate-proton .tower-sprite-art{filter:hue-rotate(-18deg) saturate(1.65) drop-shadow(0 0 9px #fbbf24)}
+    .tower-sprite-node.is-ultimate-jedi .tower-sprite-art{filter:hue-rotate(42deg) saturate(1.35) drop-shadow(0 0 10px #86efac)}
+    .tower-sprite-node.is-ultimate-marksman .tower-sprite-art{filter:hue-rotate(58deg) saturate(1.45) drop-shadow(0 0 9px #c084fc)}
+    .tower-sprite-node.is-ultimate-mortar .tower-sprite-art{filter:hue-rotate(-12deg) saturate(1.6) drop-shadow(0 0 10px #fb923c)}
+    .tower-sprite-node.is-ultimate-rotary .tower-sprite-art{filter:hue-rotate(95deg) saturate(1.5) drop-shadow(0 0 9px #f472b6)}
+    .tower-sprite-node.is-ultimate-uplink .tower-sprite-art{filter:hue-rotate(145deg) saturate(1.4) drop-shadow(0 0 9px #38bdf8)}
+    .tower-sprite-node.is-ultimate-miner .tower-sprite-art{filter:hue-rotate(-35deg) saturate(1.6) drop-shadow(0 0 10px #facc15)}
+    .tower-sprite-node.is-ultimate-radar .tower-sprite-art{filter:hue-rotate(24deg) saturate(1.5) drop-shadow(0 0 10px #22d3ee)}
+    .tower-sprite-node.is-ultimate-superweapon .tower-sprite-art{filter:hue-rotate(175deg) saturate(1.8) drop-shadow(0 0 12px #38bdf8)}
   </style>
 </head>
 <body>
@@ -3295,6 +3306,7 @@
       entry.node.style.height = `${cssSize}px`;
       entry.node.style.zIndex = String(10 + drawOrder);
       entry.node.classList.toggle('is-ultimate',!!tower.ultimate);
+      entry.node.classList.toggle('is-ultimate-'+tower.type,!!tower.ultimate);
 
       // Weapon barrels in the SVGs point toward the top of the sprite. Jedi and Uplink
       // have their own hand-held / radial orientations and use different aim offsets.
@@ -4874,7 +4886,7 @@
           vy: Math.sin(tower.angle) * 650,
           damage: stats.damage,
           slow: stats.slow,
-          chainCount: tower.tier === 2 ? 2 : 0,
+          chainCount: tower.ultimate ? 4 : (tower.tier === 2 ? 2 : 0),
           color: '#22d3ee',
           life: 1.0,
           sourceTower: tower
@@ -4936,7 +4948,7 @@
           ty: primaryTarget.y,
           speed: 1350,
           damage: stats.damage,
-          bossBonus: 1.0,
+          bossBonus: tower.ultimate ? 1.65 : 1.0,
           color: '#c084fc',
           life: 1.2,
           sourceTower: tower
