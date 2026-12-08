@@ -2867,7 +2867,7 @@
       if(e.type==='mtt'&&n===2&&!e.deployedTroops){
         e.deployedTroops=true;const droidekas=[];
         for(let i=0;i<20;i++)droidekas.push({type:'droideka',hpScale:0.9,rewardMult:0.3,testSpawn:!!e.testSpawn,delay:(i%5===4)?1.2:0.2});
-        queueReinforcements(droidekas);showBanner('MTT TRANSPORT — DEPLOYING 20 DROIDEKAS IN FOUR GROUPS');
+        queueReinforcements(droidekas,e);showBanner('MTT TRANSPORT — DEPLOYING 20 DROIDEKAS IN FOUR GROUPS');
       }
       const label=getBossPhaseName(e),c=(e.type==='rancor'||e.type==='krayt')?'#f97316':'#a78bfa';
       spawnShockwave(e.x,e.y,e.radius+62,c,0.55);spawnParticles(e.x,e.y,c,16,105);spawnFloatingText(e.x,e.y-e.radius-16,'PHASE '+n,c);
@@ -4468,6 +4468,18 @@
       updateHUD();
     }
 
+    function captureEnemyRoutePosition(enemy){
+      if(!enemy)return {};
+      return {
+        spawnX:Number.isFinite(enemy.x)?enemy.x:undefined,
+        spawnY:Number.isFinite(enemy.y)?enemy.y:undefined,
+        spawnPathIndex:Number.isInteger(enemy.pathIndex)?enemy.pathIndex:undefined,
+        spawnWpIndex:Number.isInteger(enemy.wpIndex)?enemy.wpIndex:undefined,
+        spawnDistanceTraveled:Number.isFinite(enemy.distanceTraveled)?enemy.distanceTraveled:undefined,
+        spawnAngle:Number.isFinite(enemy.angle)?enemy.angle:undefined
+      };
+    }
+
     function spawnEnemy(spawnEntry) {
       const { type, hpScale = 1, rewardMult = 1, testSpawn = false } = spawnEntry;
       const stealthEnabled = typeof spawnEntry.stealthEnabled === 'boolean'
@@ -4477,9 +4489,22 @@
       const combatProfile = ENEMY_COMBAT_PROFILES[type] || {};
       const scaledShield = combatProfile.shield ? Math.round(combatProfile.shield * (Number.isFinite(hpScale) ? hpScale : 1)) : 0;
       const pathCount = state.pixelPaths.length;
-      const pathIndex = pathCount > 1 ? (state.nextRouteCursor++ % pathCount) : 0;
+      const inheritedPath = Number.isInteger(spawnEntry.spawnPathIndex) &&
+        spawnEntry.spawnPathIndex >= 0 && spawnEntry.spawnPathIndex < pathCount;
+      const pathIndex = inheritedPath
+        ? spawnEntry.spawnPathIndex
+        : (pathCount > 1 ? (state.nextRouteCursor++ % pathCount) : 0);
       const waypoints = state.pixelPaths[pathIndex];
       const start = waypoints[0];
+      const hasInheritedPosition = inheritedPath &&
+        Number.isFinite(spawnEntry.spawnX) && Number.isFinite(spawnEntry.spawnY);
+      const spawnX = hasInheritedPosition ? spawnEntry.spawnX : start.x;
+      const spawnY = hasInheritedPosition ? spawnEntry.spawnY : start.y;
+      const inheritedWpIndex = Number.isFinite(spawnEntry.spawnWpIndex)
+        ? Math.floor(spawnEntry.spawnWpIndex) : 1;
+      const wpIndex = Math.max(1, Math.min(waypoints.length, inheritedWpIndex));
+      const distanceTraveled = Number.isFinite(spawnEntry.spawnDistanceTraveled)
+        ? spawnEntry.spawnDistanceTraveled : 0;
       const rawMaxHp = Math.round(def.hp * hpScale);
       const maxHp = Number.isFinite(rawMaxHp) && rawMaxHp > 0 ? rawMaxHp : def.hp;
       const bountyScale=Math.max(0.65,1-Math.max(0,state.wave-15)*0.006);
@@ -4500,11 +4525,11 @@
         isBoss: def.isBoss,
         pathIndex,
         waypoints,
-        x: start.x,
-        y: start.y,
-        wpIndex: 1,
-        angle: 0,
-        distanceTraveled: 0,
+        x: spawnX,
+        y: spawnY,
+        wpIndex,
+        angle: Number.isFinite(spawnEntry.spawnAngle) ? spawnEntry.spawnAngle : 0,
+        distanceTraveled,
         slowTimer: 0,
         slowFactor: 0,
         walkPhase: Math.random() * Math.PI * 2,
@@ -4523,10 +4548,11 @@
       return state.enemies[state.enemies.length-1];
     }
 
-    function queueReinforcements(entries){
+    function queueReinforcements(entries, sourceEnemy = null){
       const valid=(entries||[]).filter(entry=>entry&&ENEMY_DEFS[entry.type]);
       if(!valid.length)return;
-      const queued=valid.map(entry=>({rewardMult:0.3,isReinforcement:true,...entry}));
+      const origin=captureEnemyRoutePosition(sourceEnemy);
+      const queued=valid.map(entry=>({...origin,rewardMult:0.3,isReinforcement:true,...entry}));
       if(state.waveActive)state.waveTotalEnemies+=queued.length;
       state.pendingReinforcements.push(...queued);
       if(state.reinforcementTimer<=0)state.reinforcementTimer=0.2;
@@ -4554,16 +4580,17 @@
       const base=ENEMY_DEFS[enemy.type],scale=base?Math.max(1,(enemy.maxHp||base.hp)/base.hp):1;
       if(enemy.type==='atat'){
         const walkers=[];for(let i=0;i<8;i++)walkers.push({type:'atst',hpScale:scale,rewardMult:0.3,delay:0.32,splitInfantryOnDefeat:true,fromAtatChain:true,reinforcementDepth:0,testSpawn:!!enemy.testSpawn});
-        queueReinforcements(walkers);showBanner('AT-AT DESTROYED — 8 AT-ST WALKERS DEPLOYED');
+        queueReinforcements(walkers,enemy);showBanner('AT-AT DESTROYED — 8 AT-ST WALKERS DEPLOYED');
       }else if(enemy.type==='atst'&&enemy.splitInfantryOnDefeat){
         const infantry=[];for(let i=0;i<4;i++)infantry.push({type:'scout',hpScale:scale,rewardMult:0.3,delay:0.18,fromAtatChain:true,reinforcementDepth:1,testSpawn:!!enemy.testSpawn});
         for(let i=0;i<2;i++)infantry.push({type:'death',hpScale:scale,rewardMult:0.3,delay:0.2,fromAtatChain:true,reinforcementDepth:1,testSpawn:!!enemy.testSpawn});
-        queueReinforcements(infantry);
+        queueReinforcements(infantry,enemy);
         showBanner('AT-ST DESTROYED — 4 SCOUTS + 2 DEATH TROOPERS DEPLOYING');
       }else if((enemy.type==='scout'||enemy.type==='death')&&!enemy.fromAtatChain&&enemy.reinforcementDepth===0){
-        queueReinforcements([{type:'scout',hpScale:scale,rewardMult:0.3,delay:0.2,reinforcementDepth:1},{type:'scout',hpScale:scale,rewardMult:0.3,delay:0.2,reinforcementDepth:1}]);
+        queueReinforcements([{type:'scout',hpScale:scale,rewardMult:0.3,delay:0.2,reinforcementDepth:1},{type:'scout',hpScale:scale,rewardMult:0.3,delay:0.2,reinforcementDepth:1}],enemy);
       }else if(enemy.type==='phantom'){
-        for(let i=0;i<2;i++)spawnEnemy({type:'phantom',hpScale:0.42,rewardMult:0,testSpawn:true,stealthEnabled:false,isDecoy:true,decoySeconds:3.2});
+        const origin=captureEnemyRoutePosition(enemy);
+        for(let i=0;i<2;i++)spawnEnemy({...origin,type:'phantom',hpScale:0.42,rewardMult:0,testSpawn:true,stealthEnabled:false,isDecoy:true,decoySeconds:3.2});
       }
     }
 
