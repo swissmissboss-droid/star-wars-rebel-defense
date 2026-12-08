@@ -2904,6 +2904,7 @@
       if(typeof e.fromAtatChain!=='boolean')e.fromAtatChain=false;
       if(typeof e.reinforcementsTriggered!=='boolean')e.reinforcementsTriggered=false;
       if(typeof e.isDecoy!=='boolean')e.isDecoy=false;
+      if(typeof e.isReinforcement!=='boolean')e.isReinforcement=false;
       if(!Number.isFinite(e.decoyTimer))e.decoyTimer=0;return e;
     }
     function updateEnemySpecialMechanics(e,dt){
@@ -4515,28 +4516,41 @@
         fromAtatChain:!!spawnEntry.fromAtatChain,
         reinforcementsTriggered:false,
         isDecoy:!!spawnEntry.isDecoy,
+        isReinforcement:!!spawnEntry.isReinforcement,
         decoyTimer:spawnEntry.isDecoy?(Number(spawnEntry.decoySeconds)||3.2):0,
         dead:false
       });
+      return state.enemies[state.enemies.length-1];
     }
 
     function queueReinforcements(entries){
-      const valid=(entries||[]).filter(entry=>entry&&ENEMY_DEFS[entry.type]);if(!valid.length)return;
-      const reduced=valid.map(entry=>({rewardMult:0.3,...entry}));
-      if(state.waveActive){state.waveTotalEnemies+=reduced.length;state.pendingReinforcements.push(...reduced);if(state.reinforcementTimer<=0)state.reinforcementTimer=0.2;}
-      else for(const entry of reduced){const spawned={...entry};delete spawned.delay;spawnEnemy(spawned);}
+      const valid=(entries||[]).filter(entry=>entry&&ENEMY_DEFS[entry.type]);
+      if(!valid.length)return;
+      const queued=valid.map(entry=>({rewardMult:0.3,isReinforcement:true,...entry}));
+      if(state.waveActive)state.waveTotalEnemies+=queued.length;
+      state.pendingReinforcements.push(...queued);
+      if(state.reinforcementTimer<=0)state.reinforcementTimer=0.2;
       updateWaveProgressHUD();
     }
     function updateReinforcementQueue(dt){
       if(!state.pendingReinforcements.length){state.reinforcementTimer=0;return;}
       state.reinforcementTimer-=dt;if(state.reinforcementTimer>0)return;
-      const next=state.pendingReinforcements.shift(),spawned={...next};delete spawned.delay;spawnEnemy(spawned);
+      const next=state.pendingReinforcements.shift(),spawned={...next};
+      delete spawned.delay;
+      const spawnedEnemy=spawnEnemy(spawned);
       if(state.waveActive)state.waveSpawnedEnemies+=1;
+      if(spawnedEnemy&&spawnedEnemy.isReinforcement){
+        const tint=spawnedEnemy.type==='atst'?'#fbbf24':spawnedEnemy.type==='droideka'?'#60a5fa':'#fb7185';
+        spawnParticles(spawnedEnemy.x,spawnedEnemy.y,tint,9,86);
+        spawnShockwave(spawnedEnemy.x,spawnedEnemy.y,spawnedEnemy.radius+18,tint,0.24);
+        spawnFloatingText(spawnedEnemy.x,spawnedEnemy.y-spawnedEnemy.radius-12,'REINFORCEMENTS',tint);
+      }
       state.reinforcementTimer=state.pendingReinforcements.length?Math.max(0.12,Number(next.delay)||0.22):0;
       updateWaveProgressHUD();
     }
     function triggerEnemyDefeatReinforcements(enemy){
-      if(!enemy||enemy.isDecoy||enemy.reinforcementsTriggered)return;enemy.reinforcementsTriggered=true;
+      if(!enemy||enemy.isDecoy||enemy.reinforcementsTriggered)return;
+      enemy.reinforcementsTriggered=true;
       const base=ENEMY_DEFS[enemy.type],scale=base?Math.max(1,(enemy.maxHp||base.hp)/base.hp):1;
       if(enemy.type==='atat'){
         const walkers=[];for(let i=0;i<8;i++)walkers.push({type:'atst',hpScale:scale,rewardMult:0.3,delay:0.32,splitInfantryOnDefeat:true,fromAtatChain:true,reinforcementDepth:0,testSpawn:!!enemy.testSpawn});
@@ -4545,10 +4559,20 @@
         const infantry=[];for(let i=0;i<4;i++)infantry.push({type:'scout',hpScale:scale,rewardMult:0.3,delay:0.18,fromAtatChain:true,reinforcementDepth:1,testSpawn:!!enemy.testSpawn});
         for(let i=0;i<2;i++)infantry.push({type:'death',hpScale:scale,rewardMult:0.3,delay:0.2,fromAtatChain:true,reinforcementDepth:1,testSpawn:!!enemy.testSpawn});
         queueReinforcements(infantry);
+        showBanner('AT-ST DESTROYED — 4 SCOUTS + 2 DEATH TROOPERS DEPLOYING');
       }else if((enemy.type==='scout'||enemy.type==='death')&&!enemy.fromAtatChain&&enemy.reinforcementDepth===0){
         queueReinforcements([{type:'scout',hpScale:scale,rewardMult:0.3,delay:0.2,reinforcementDepth:1},{type:'scout',hpScale:scale,rewardMult:0.3,delay:0.2,reinforcementDepth:1}]);
       }else if(enemy.type==='phantom'){
         for(let i=0;i<2;i++)spawnEnemy({type:'phantom',hpScale:0.42,rewardMult:0,testSpawn:true,stealthEnabled:false,isDecoy:true,decoySeconds:3.2});
+      }
+    }
+
+    function processEnemyDefeatReinforcements(){
+      for(let i=0;i<state.enemies.length;i++){
+        const enemy=state.enemies[i];
+        if(!enemy||enemy.isDecoy||enemy.hp>0||enemy.reinforcementsTriggered)continue;
+        enemy.dead=true;
+        triggerEnemyDefeatReinforcements(enemy);
       }
     }
 
@@ -5005,7 +5029,7 @@
         }
       }
       e.hp-=Math.max(1,Math.round(scaled));if(e.isBoss)updateBossHealthPhase(e);
-      if(e.hp<=0){e.hp=0;e.dead=true;if(!e.isDecoy){state.credits+=e.reward;state.totalKills++;if(e.isBoss)state.bossesDefeated++;if(sourceTower)sourceTower.kills++;}if(state.inspectedEnemy===e)updateInspectedEnemyLiveStats();sound.playExplosion(e.isBoss);if(e.isBoss)triggerShake(0.32,6);spawnParticles(e.x,e.y,e.isMech?'#fbbf24':'#ef4444',e.isBoss?26:12,e.isBoss?180:120);spawnShockwave(e.x,e.y,e.isBoss?72:34,e.isMech?'#38bdf8':'#f87171',0.35);spawnDecal(e.x,e.y,'scorch',0,e.isBoss?1.4:0.75);if(!e.isDecoy)spawnFloatingText(e.x,e.y-12,'+'+e.reward+' ₹','#fbbf24');triggerEnemyDefeatReinforcements(e);updateHUD();}
+      if(e.hp<=0){e.hp=0;e.dead=true;if(!e.isDecoy){state.credits+=e.reward;state.totalKills++;if(e.isBoss)state.bossesDefeated++;if(sourceTower)sourceTower.kills++;}if(state.inspectedEnemy===e)updateInspectedEnemyLiveStats();sound.playExplosion(e.isBoss);if(e.isBoss)triggerShake(0.32,6);spawnParticles(e.x,e.y,e.isMech?'#fbbf24':'#ef4444',e.isBoss?26:12,e.isBoss?180:120);spawnShockwave(e.x,e.y,e.isBoss?72:34,e.isMech?'#38bdf8':'#f87171',0.35);spawnDecal(e.x,e.y,'scorch',0,e.isBoss?1.4:0.75);if(!e.isDecoy)spawnFloatingText(e.x,e.y-12,'+'+e.reward+' ₹','#fbbf24');updateHUD();}
       return true;
     }
 
@@ -5344,6 +5368,11 @@
           }
         }
       }
+
+      // Safety-net defeat processing: every unit that reaches zero HP gets its split event.
+      // This runs before compaction so the original enemy cannot disappear before its
+      // reinforcement chain is registered.
+      processEnemyDefeatReinforcements();
 
       // Compact killed enemies safely
       compactArray(state.enemies, e => !e.dead && e.hp > 0);
